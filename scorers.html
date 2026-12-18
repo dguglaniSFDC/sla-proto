@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentforce Studio — Scorers Briefing</title>
+<style>
+  /* ===================================================================
+     Agentforce Studio · Scorers — interactive pitch deck (light mode)
+     Self-contained companion to pitch.html: all styles + slide data +
+     navigation live in this file. Product slides embed LIVE iframes of
+     the real app via appUrl(embed) — by default the app published
+     alongside this deck (hash routing); pass ?app=http://localhost:3002
+     to point at the local dev server (path routing).
+     =================================================================== */
+  :root {
+    --font: "Salesforce Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+
+    --accent: #066afe;
+    --accent-soft: #eaf2ff;
+    --accent-ink: #0b4fc0;
+
+    /* Second action hue (Apply) — SLDS success green family */
+    --good: #2e844a;
+    --good-soft: #edf6ef;
+    --good-ink: #1a5c30;
+
+    --ink-1: #181818;   /* strongest */
+    --ink-2: #2e2e2e;
+    --ink-3: #5c5c5c;   /* body */
+    --ink-4: #747474;   /* muted */
+    --ink-5: #a0a0a0;   /* faint */
+
+    --line: #e5e5e5;
+    --line-strong: #d4d4d4;
+    --surface: #ffffff;
+    --canvas: #f4f5f7;
+    --canvas-2: #eceef1;
+
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10), 0 2px 6px rgba(16, 24, 40, 0.06);
+    --shadow-lg: 0 24px 60px rgba(16, 24, 40, 0.16), 0 6px 16px rgba(16, 24, 40, 0.08);
+
+    --rail-w: 268px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink-2);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  /* ---- Top progress bar ------------------------------------------- */
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 50;
+  }
+  .progress__fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---- App shell --------------------------------------------------- */
+  .shell {
+    display: grid;
+    grid-template-columns: var(--rail-w) 1fr;
+    height: 100vh;
+  }
+
+  /* ---- Left slide rail -------------------------------------------- */
+  .rail {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .rail__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px 14px;
+    flex: 0 0 auto;
+  }
+  .rail__logo {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1b96ff, #066afe 60%, #0b4fc0);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; flex: 0 0 auto;
+    box-shadow: var(--shadow-sm);
+  }
+  .rail__logo svg { width: 17px; height: 17px; }
+  .rail__brandtext { line-height: 1.15; }
+  .rail__brandtext b {
+    display: block;
+    font-size: 13.5px; font-weight: 600; color: var(--ink-1);
+    letter-spacing: -0.01em;
+  }
+  .rail__brandtext span {
+    font-size: 11px; color: var(--ink-4);
+  }
+
+  .rail__scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 6px 12px 18px;
+  }
+  .rail__scroll::-webkit-scrollbar { width: 8px; }
+  .rail__scroll::-webkit-scrollbar-thumb {
+    background: #dcdee2; border-radius: 8px; border: 2px solid var(--surface);
+  }
+
+  .rail__section {
+    padding: 14px 8px 4px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--ink-5);
+  }
+  .rail__item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 0; background: transparent;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ink-3);
+    font-family: var(--font);
+    font-size: 12.5px; line-height: 1.3;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .rail__item:hover { background: var(--canvas); color: var(--ink-1); }
+  .rail__item.is-active {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .rail__num {
+    flex: 0 0 auto;
+    width: 20px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    font-size: 10.5px; font-weight: 600;
+    color: var(--ink-4);
+    background: var(--canvas-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail__item.is-active .rail__num {
+    background: var(--accent); color: #fff;
+  }
+  .rail__label { min-width: 0; }
+
+  /* ---- Main stage -------------------------------------------------- */
+  .stage {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(1200px 600px at 78% -8%, #ffffff 0%, rgba(255,255,255,0) 60%),
+      linear-gradient(180deg, #f7f8fa 0%, #eef0f3 100%);
+  }
+  .slide {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 40% 60%;
+    gap: 36px;
+    padding: 52px 56px 40px;
+    align-items: center;
+    animation: slidein 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slidein {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Narrative column */
+  .narr { min-width: 0; max-width: 540px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 16px;
+  }
+  .eyebrow::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .narr h2 {
+    margin: 0 0 16px;
+    font-size: 33px; line-height: 1.12; font-weight: 600;
+    letter-spacing: -0.02em; color: var(--ink-1);
+  }
+  .narr p {
+    margin: 0 0 14px;
+    font-size: 15px; line-height: 1.62; color: var(--ink-3);
+  }
+  .narr p strong { color: var(--ink-2); font-weight: 600; }
+
+  .feat { list-style: none; margin: 18px 0 0; padding: 0; }
+  .feat li {
+    position: relative;
+    padding: 7px 0 7px 26px;
+    font-size: 13.5px; line-height: 1.5; color: var(--ink-2);
+  }
+  .feat li::before {
+    content: "";
+    position: absolute; left: 0; top: 11px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .feat li b { font-weight: 600; color: var(--ink-1); }
+
+  .stat {
+    display: inline-flex; flex-direction: column;
+    margin-top: 22px; padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .stat__val {
+    font-size: 27px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--ink-1); line-height: 1;
+  }
+  .stat__val span { color: var(--accent); }
+  .stat__lbl {
+    margin-top: 5px; font-size: 12px; color: var(--ink-4);
+  }
+
+  /* Media column */
+  .media {
+    min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    height: 100%;
+  }
+
+  /* Browser-framed screenshot(s). Height is DERIVED from the framed image's
+     aspect ratio (see .browser__body) so there is never a letterbox band; a
+     max-height keeps it inside the slide on short/wide windows. */
+  .browser {
+    width: 100%;
+    max-height: 86vh;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .browser__bar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px;
+    background: #fafbfc;
+    border-bottom: 1px solid var(--line);
+  }
+  .browser__open {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; color: var(--ink-4);
+    text-decoration: none; white-space: nowrap;
+    padding: 3px 8px; border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color 120ms ease, color 120ms ease;
+  }
+  .browser__open:hover { border-color: var(--accent); color: var(--accent); }
+  .browser__open svg { width: 12px; height: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #d9dce1; }
+  .browser__url {
+    flex: 1 1 auto;
+    margin-left: 8px;
+    height: 22px;
+    display: flex; align-items: center;
+    padding: 0 12px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px; color: var(--ink-4);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  /* The body hosts a LIVE iframe of the actual product screen, rendered at a
+     desktop logical width and scaled down to fit the frame (so the real UI is
+     legible, not a squished thumbnail). The iframe itself scrolls. */
+  .browser__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--canvas);
+    position: relative;
+  }
+  .browser__frame {
+    position: absolute;
+    top: 0; left: 0;
+    border: 0;
+    transform-origin: top left;
+    background: var(--surface);
+  }
+  /* Static screenshot body: a captured product state (open modal, open menu,
+     selected rows) or plain screen. The image sets the height via its own
+     aspect ratio — no absolute positioning, so there is NO letterbox band and
+     the frame is exactly as tall as the shot. The shot scrolls only if the
+     max-height on .browser clips it. */
+  .browser__body_shot {
+    position: static;
+    background: var(--surface);
+    overflow: auto;
+  }
+  .browser__body_shot::before { display: none; }
+  .browser__shot {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Loading shimmer behind the iframe until it paints */
+  .browser__body::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, #f0f1f3 0%, #f6f7f9 50%, #f0f1f3 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* Hero (title / closing) slide */
+  .slide.is-hero { grid-template-columns: 1fr; place-items: center; text-align: center; padding: 40px; }
+  .hero { max-width: 880px; }
+  .hero__logo {
+    width: 64px; height: 64px; margin: 0 auto 26px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1b96ff, #066afe 55%, #0b4fc0);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; box-shadow: var(--shadow-md);
+  }
+  .hero__logo svg { width: 34px; height: 34px; }
+  .hero .eyebrow { justify-content: center; }
+  .hero h1 {
+    margin: 0 0 20px;
+    font-size: 62px; line-height: 1.04; font-weight: 600;
+    letter-spacing: -0.035em; color: var(--ink-1);
+  }
+  .hero p {
+    margin: 0 auto; max-width: 660px;
+    font-size: 18px; line-height: 1.6; color: var(--ink-3);
+  }
+  .hero__meta {
+    margin-top: 34px;
+    display: flex; gap: 28px; justify-content: center; flex-wrap: wrap;
+  }
+  .hero__meta div { text-align: center; }
+  .hero__meta .v {
+    font-size: 26px; font-weight: 600; color: var(--ink-1);
+    letter-spacing: -0.02em;
+  }
+  .hero__meta .v span { color: var(--accent); }
+  .hero__meta .l { font-size: 12px; color: var(--ink-4); margin-top: 4px; }
+
+  .hero__pills {
+    margin-top: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+  .pill {
+    font-size: 12.5px; color: var(--ink-2);
+    padding: 7px 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ---- Diagram slide (shared shell) ------------------------------- */
+  .slide.is-diagram {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    padding: 38px 50px 26px;
+  }
+  .ia { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .ia__head { text-align: center; max-width: 880px; margin: 0 auto 24px; }
+  .ia__head .eyebrow { justify-content: center; }
+  .ia__head h2 {
+    margin: 0 0 12px;
+    font-size: 30px; line-height: 1.14; font-weight: 600;
+    letter-spacing: -0.02em; color: var(--ink-1);
+  }
+  .ia__head p {
+    margin: 0 auto; max-width: 820px;
+    font-size: 13.5px; line-height: 1.62; color: var(--ink-3);
+  }
+  .ia__canvas {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 4px 0;
+  }
+
+  /* shared node card */
+  .ia-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 15px 15px 16px;
+  }
+
+  /* connector between nodes */
+  .ia-arrow {
+    flex: 0 0 auto; width: 92px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .ia-arrow__label {
+    font-size: 10px; font-weight: 600; color: var(--accent-ink);
+    text-align: center; line-height: 1.25;
+  }
+  .ia-arrow__line {
+    width: 100%; height: 2px; position: relative;
+    background: var(--line-strong);
+  }
+  .ia-arrow__line::after {
+    content: ""; position: absolute; right: -1px; top: -4px;
+    border: 5px solid transparent; border-left-color: var(--line-strong);
+  }
+  .ia-arrow__sub { font-size: 9px; color: var(--ink-5); text-align: center; }
+
+  /* ---- Scorer "paths" diagram (create + apply map) ---------------- */
+  .paths { align-items: center; justify-content: center; gap: 4px 0; flex-wrap: wrap; }
+  .paths__col { width: 344px; flex: 0 0 auto; padding: 16px 16px 10px; }
+  .paths__col-label {
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-5);
+    margin-bottom: 6px; padding: 0 4px;
+  }
+  .path-entry {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 4px;
+  }
+  .path-entry__text { min-width: 0; line-height: 1.25; }
+  .path-entry__text b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-1); }
+  .path-entry__sub { font-size: 10.5px; color: var(--ink-4); }
+  .path-entry__acts { display: flex; gap: 5px; flex: 0 0 auto; }
+  .act-badge {
+    width: 19px; height: 19px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 600; line-height: 1;
+  }
+  .act-badge_c { background: var(--accent-soft); color: var(--accent-ink); }
+  .act-badge_a { background: var(--good-soft); color: var(--good-ink); }
+  .act-badge_e { background: var(--canvas-2); color: var(--ink-4); }
+
+  .paths__actions { width: 366px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .path-action { padding: 14px 16px; }
+  .path-action__head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+  .path-action__head .act-badge { width: 24px; height: 24px; border-radius: 7px; font-size: 12.5px; }
+  .path-action__title { font-size: 16px; font-weight: 600; color: var(--ink-1); letter-spacing: -0.01em; }
+  .path-action__sub { margin: 0 0 4px; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+  .path-action__detail { margin: 0; font-size: 11px; color: var(--ink-5); }
+  .paths__legend {
+    flex-basis: 100%; text-align: center; margin-top: 8px;
+    font-size: 10.5px; color: var(--ink-4);
+  }
+  .paths__legend b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---- Bottom navigator ------------------------------------------- */
+  .nav {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 28px 16px;
+    gap: 16px;
+  }
+  .nav__section {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-5);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .nav__ctrls { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .nav__btn {
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+  }
+  .nav__btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav__btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+  .nav__btn:disabled:hover { border-color: var(--line-strong); color: var(--ink-2); }
+  .nav__btn svg { width: 17px; height: 17px; }
+  .nav__count {
+    font-size: 13px; color: var(--ink-3);
+    font-variant-numeric: tabular-nums; min-width: 62px; text-align: center;
+  }
+  .nav__count b { color: var(--ink-1); font-weight: 600; }
+  .nav__hint {
+    flex: 1 1 0; text-align: right;
+    font-size: 11.5px; color: var(--ink-5);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  kbd {
+    font-family: var(--mono); font-size: 10.5px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 5px; color: var(--ink-3);
+  }
+
+  @media (max-width: 1080px) {
+    .slide { grid-template-columns: 1fr; gap: 22px; padding: 32px; }
+    .media { order: -1; }
+    .narr h2 { font-size: 26px; }
+    .hero h1 { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+  <div class="progress"><div class="progress__fill" id="progressFill"></div></div>
+
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail__brand">
+        <span class="rail__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 4.6L19 8.4l-3.4 3.4.8 4.9L12 14.9 7.6 16.7l.8-4.9L5 8.4l4.8-.8L12 3z" fill="currentColor"/></svg>
+        </span>
+        <span class="rail__brandtext">
+          <b>Agentforce Studio</b>
+          <span>Scorers briefing</span>
+        </span>
+      </div>
+      <nav class="rail__scroll" id="rail"></nav>
+    </aside>
+
+    <main class="stage">
+      <section class="slide" id="slide"></section>
+      <div class="nav">
+        <div class="nav__section" id="navSection"></div>
+        <div class="nav__ctrls">
+          <button class="nav__btn" id="prevBtn" title="Previous (←)" aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav__count"><b id="navCur">1</b> / <span id="navTot">15</span></span>
+          <button class="nav__btn" id="nextBtn" title="Next (→)" aria-label="Next slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="nav__hint">Use <kbd>←</kbd> <kbd>→</kbd> to navigate</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  /* ====================================================================
+     SLIDE DATA — every claim is grounded in the actual Agentforce Studio
+     prototype (verified against source). Each product slide embeds a LIVE
+     iframe of the real screen.
+     ==================================================================== */
+  // Where the running app lives, and how its URLs are shaped.
+  //
+  //  • Shared / deployed (default): the app is published next to this deck on
+  //    the same host, so we target the sibling index.html and use HASH routing
+  //    (#/path) — the form GitHub Pages serves (see npm run build:gh-pages).
+  //  • Local dev: pass ?app=http://localhost:3002 to point at the Vite dev
+  //    server, which uses PATH routing (/path). The override always uses paths.
+  const APP_OVERRIDE = new URLSearchParams(location.search).get("app");
+  const APP_DIR = location.origin + location.pathname.replace(/[^/]*$/, "");
+  function appUrl(embed) {
+    const path = embed || "";
+    return APP_OVERRIDE
+      ? APP_OVERRIDE + path             // explicit origin (local dev): path routing
+      : APP_DIR + "index.html#" + path; // deployed sibling app: hash routing
+  }
+  // Logical desktop width the embedded screens render at before scaling.
+  const EMBED_W = 1280;
+
+  const slides = [
+    /* ---------------- WHY SCORERS ---------------- */
+    {
+      section: "Why Scorers", nav: "Overview", kind: "title",
+      eyebrow: "Agentforce Studio · Observe &amp; Optimize",
+      h1: "Scorers: quality you can measure, not a vibe",
+      lead: "Every agent response gets graded against one explicit bar — the same definition applied across test plans, live sessions, and analytics. Scorers turn “this feels good” into an objective, repeatable verdict, so teams can prove quality and catch regressions before customers do.",
+      pills: [
+        "One bar, everywhere",
+        "A defined rubric, scale &amp; threshold",
+        "A built-in library — plus your own"
+      ]
+    },
+
+    /* ---------------- THE HUB ---------------- */
+    {
+      section: "The Hub", nav: "Scorers Hub",
+      eyebrow: "The roster",
+      title: "The Scorers Hub: your whole quality library.",
+      body: [
+        "At <strong>/studio/scorers</strong> every scorer lives in one place — a <strong>library of built-in</strong> scorers owned by Salesforce alongside the <strong>custom</strong> scorers your team authors.",
+        "Its purpose is stated plainly: <em>define how agent responses are evaluated for quality</em>. Every scorer here is reusable — the same definition powers test plans, live sessions, and analytics."
+      ],
+      feat: [
+        "<b>Card view (default)</b> — name, type, description, status, plus RUNS 30D / PASS RATE / AVG SCORE",
+        "<b>Table view</b> — six columns: Name, Type, Owner, Status, Pass Rate, Last Run",
+        "<b>Built-in vs Custom</b> — origin badges distinguish Salesforce scorers from yours"
+      ],
+      media: { url: "studio.salesforce.com/scorers", embed: "/studio/scorers", img: "images/scorers/hub-cards.png" }
+    },
+    {
+      section: "The Hub", nav: "The Roster",
+      eyebrow: "What ships vs what you build",
+      title: "Built-in coverage, custom depth.",
+      body: [
+        "The <strong>built-in</strong> scorers cover the essentials — types display as <em>Pass / fail</em>, <em>Numeric</em>, and <em>Quality (HIGH / LOW)</em> — and are owned by Salesforce.",
+        "Your <strong>custom</strong> scorers span the full type catalog (LLM judge through UI render), each with an individual human owner, so specialized quality checks sit right alongside the defaults."
+      ],
+      feat: [
+        "<b>Row link or card</b> opens the scorer's detail page at /scorers/:id",
+        "<b>No clutter</b> — the hub deliberately has no KPI band, filters, or bulk toolbar",
+        "<b>Sensible default sort</b> — Last Run, newest first"
+      ],
+      media: { url: "studio.salesforce.com/scorers · Table", embed: "/studio/scorers", img: "images/scorers/hub-table.png" }
+    },
+
+    /* ---------------- CREATING SCORERS ---------------- */
+    {
+      section: "Creating Scorers", nav: "New Scorer Wizard",
+      eyebrow: "The New Scorer wizard",
+      title: "Three steps: Type, Configure, Test.",
+      body: [
+        "Clicking <strong>New Scorer</strong> opens a guided three-step wizard — <strong>Type</strong>, <strong>Configure</strong>, then <strong>Test</strong> — the same modal used everywhere scorers are created.",
+        "The type you pick in step 1 <em>drives</em> step 2: the right config body renders (rubric, labels, rule, format, or load), and scale and threshold seed to sensible defaults."
+      ],
+      feat: [
+        "<b>Step 1 · Type</b> — pick from the nine-type catalog",
+        "<b>Step 2 · Configure</b> — type-specific body, scale, and pass threshold",
+        "<b>Create scorer</b> saves it as a Custom scorer, prepended to the hub as a real, openable row"
+      ],
+      media: { url: "studio.salesforce.com/scorers · New Scorer", embed: "/studio/scorers", img: "images/scorers/wizard-step1-type.png" }
+    },
+    {
+      section: "Creating Scorers", nav: "Nine Types",
+      eyebrow: "The type catalog",
+      title: "Nine kinds of scorer, one for every question.",
+      body: [
+        "From nuanced judgment to hard rules, the catalog matches the check to the question — <strong>LLM judge</strong>, <strong>Measurement</strong>, <strong>Groundedness</strong>, <strong>Safety</strong>, and <strong>Multilabel</strong> use a model or labels.",
+        "<strong>Open scorer</strong>, <strong>Deterministic</strong>, <strong>Load</strong>, and <strong>UI render</strong> cover structured analysis, exact rules, throughput/latency, and output-format validity — <em>no model needed</em>."
+      ],
+      feat: [
+        "<b>Model-graded</b> — LLM judge (rubric, 0–5), Measurement (0–5), Groundedness (data-library support), Safety (pass/fail, PII + policy)",
+        "<b>Classification</b> — Multilabel sorts each response into exactly one label",
+        "<b>Rules &amp; signals</b> — Deterministic (subagent/action/latency), Load (p95 target), UI render (valid JSON/markdown/Python/SQL), Open scorer (structured fields)"
+      ],
+      media: { url: "studio.salesforce.com/scorers/101", embed: "/studio/scorers/101", img: "images/scorers/scorer-detail-101.png" }
+    },
+    {
+      section: "Creating Scorers", nav: "Scope · Scale · Test",
+      eyebrow: "Configure &amp; preview",
+      title: "Set the scope, tune the bar, then test it.",
+      body: [
+        "Every scorer chooses a <strong>scope</strong> — <em>Entire session</em> (one verdict per conversation) or <em>Individual intents</em> (one verdict per intent) — plus a scale and pass threshold suited to its type.",
+        "Step 3 lets you pick a <strong>real sample session</strong> and Run test for an instant preview with a transcript excerpt — a <em>deterministic</em> result derived from stored quality tone and CSAT, so the same session always previews the same way."
+      ],
+      feat: [
+        "<b>Scale shows only when it matters</b> — the picker appears just for LLM judge and Groundedness",
+        "<b>Threshold adapts</b> — hidden for Open scorer and Load; Load owns its p95 latency budget",
+        "<b>Preview before you commit</b> — score, verdict, label, fields, load, or format per type"
+      ],
+      media: { url: "studio.salesforce.com/scorers · Test step", embed: "/studio/scorers", img: "images/scorers/wizard-step3-test.png" }
+    },
+
+    /* ---------------- THE DETAIL PAGE ---------------- */
+    {
+      section: "The Detail Page", nav: "Scorer Detail",
+      eyebrow: "One scorer, in full",
+      title: "The scorer detail page.",
+      body: [
+        "Each scorer opens at <strong>/studio/scorers/:id</strong> with its rating glyph, name, an <strong>Active</strong> status badge, a Built-in/Custom origin badge, and its description as the subtitle.",
+        "Four deep-linkable tabs — <strong>Overview</strong>, <strong>Golden Data</strong>, <strong>Sessions</strong>, and <strong>Run History</strong> — carry the definition, activation, and every scored item, with Re-run and Manage activation actions up top."
+      ],
+      feat: [
+        "<b>Definition column</b> — Backed by / Kind / Direction",
+        "<b>Rules column</b> — Type / Scores (scope) / Scale / Threshold",
+        "<b>Config card</b> — custom scorers show their rubric, labels, rule, format, or load body"
+      ],
+      media: { url: "studio.salesforce.com/scorers/101", embed: "/studio/scorers/101", img: "images/scorers/scorer-detail-101.png" }
+    },
+    {
+      section: "The Detail Page", nav: "Activation & Trend",
+      eyebrow: "Footprint over time",
+      title: "Where it runs, and how it's trending.",
+      body: [
+        "The Overview shows the scorer's <strong>activation footprint</strong> — an <em>Activated on</em> table of each agent, version, and sampling rate, with a count and one trend line per activated agent.",
+        "The <strong>trend</strong> is a per-day window (7 / 30 / 90 days, defaulting to 30) with real calendar-date labels, so quality movement reads as a clear day-over-day story."
+      ],
+      feat: [
+        "<b>Activated on</b> — Agent / Version / Sampling rate, agent names deep-link out",
+        "<b>Per-agent lines</b> — the blended trend fans out to one series per activated agent",
+        "<b>Current average</b> — the headline number for this scorer's recent scoring"
+      ],
+      media: { url: "studio.salesforce.com/scorers/105", embed: "/studio/scorers/105", img: "images/scorers/scorer-105-trend.png" }
+    },
+    {
+      section: "The Detail Page", nav: "Scored Items & Edit",
+      eyebrow: "Evidence and iteration",
+      title: "Scored items in the open, editing in place.",
+      body: [
+        "The <strong>Sessions</strong>, <strong>Golden Data</strong>, and <strong>Run History</strong> tabs surface the concrete items this scorer has graded — every verdict tied back to a real conversation.",
+        "For custom scorers, the overflow menu's <strong>Edit definition</strong> reopens the wizard <em>pre-filled on the Configure step</em>; built-in scorers stay locked, showing an info toast that they ship from Salesforce."
+      ],
+      feat: [
+        "<b>Golden Data / Sessions / Run History</b> — deep-linkable via ?tab=",
+        "<b>Edit definition</b> — custom-only, reuses the same New Scorer modal in edit mode",
+        "<b>Built-in guardrail</b> — no edit; a clear toast instead of a broken action"
+      ],
+      media: { url: "studio.salesforce.com/scorers/105 · Golden Data", embed: "/studio/scorers/105?tab=golden", img: "images/scorers/scorer-105-golden.png" }
+    },
+
+    /* ---------------- EVERY ENTRY POINT ---------------- */
+    {
+      section: "Every Entry Point", nav: "From a Session",
+      eyebrow: "Start where the evidence is",
+      title: "Create or apply a scorer from one session.",
+      body: [
+        "Reviewing a single session? Its three-dots menu offers <strong>Apply scorer</strong> and <strong>Create scorer from session</strong> — quality work starts right where you spotted the problem.",
+        "<strong>Create scorer from session</strong> opens the New Scorer wizard seeded from that conversation; <strong>Apply scorer</strong> opens the multi-select picker to grade this session on its next run."
+      ],
+      feat: [
+        "<b>Create</b> — the three-step wizard, one new scorer, seeded from the session",
+        "<b>Apply</b> — pick one or many existing scorers for this conversation",
+        "<b>In context</b> — no hunting through the hub to act on what you just saw"
+      ],
+      media: { url: "studio.salesforce.com/sessions/1", embed: "/studio/sessions/1", img: "images/scorers/session-menu-open.png" }
+    },
+    {
+      section: "Every Entry Point", nav: "Bulk & Row Actions",
+      eyebrow: "Scale it across sessions",
+      title: "Bulk-apply and per-row actions on the Sessions list.",
+      body: [
+        "Select many sessions and the <strong>Bulk Actions</strong> menu offers <strong>Apply scorer to sessions</strong> and <strong>Create scorer from sessions</strong> — apply existing scorers to a count-aware selection in one move.",
+        "Each session row also carries its own overflow menu — <em>Open session</em>, <em>Apply scorer</em>, and <em>Create scorer from session</em> — so a single row is one click from being graded."
+      ],
+      feat: [
+        "<b>Apply scorer to sessions</b> — one or many scorers across every selected session",
+        "<b>Create scorer from sessions</b> — one new scorer, registered as a real row",
+        "<b>Row overflow</b> — Open / Apply / Create per individual session"
+      ],
+      media: { url: "studio.salesforce.com/sessions", embed: "/studio/sessions", img: "images/scorers/sessions-bulk-menu-open.png" }
+    },
+    {
+      section: "Every Entry Point", nav: "Apply Modal",
+      eyebrow: "One or many, from the whole library",
+      title: "The Apply-scorer picker: multi-select in one step.",
+      body: [
+        "Every “Apply scorer” path opens the <strong>same multi-select picker</strong> — a searchable listbox of your whole scorer library, each row showing name, description, and type.",
+        "<strong>Select all / Clear</strong> makes bulk selection trivial; Apply stays disabled until at least one is chosen, then commits the chosen scorers to the target — one session, a row, or a whole selection."
+      ],
+      feat: [
+        "<b>Searchable listbox</b> — filter the full roster fast",
+        "<b>Select all / Clear</b> — grade against many scorers at once",
+        "<b>Safe by default</b> — Apply disabled until a scorer is selected"
+      ],
+      media: { url: "studio.salesforce.com/sessions/1 · Apply scorer", embed: "/studio/sessions/1", img: "images/scorers/apply-scorer-picker.png" }
+    },
+    {
+      section: "Every Entry Point", nav: "Agent Scorers Tab",
+      eyebrow: "Per-agent quality",
+      title: "The agent's own Scorers tab.",
+      body: [
+        "Open any agent and its <strong>Scorers</strong> tab lists the scorers configured for that agent — Name, Type, Scale, Sampling, Avg, an <strong>Active</strong> toggle, and Status — in table or card view.",
+        "A per-agent <strong>New Scorer</strong> button opens the same wizard, and each row's menu offers Edit, Activate/Deactivate, Duplicate, and Delete — quality managed right next to the agent it grades."
+      ],
+      feat: [
+        "<b>Per-row Active toggle</b> — flip a scorer on or off for this agent",
+        "<b>New Scorer</b> — same three-step wizard, added to this agent",
+        "<b>Row actions</b> — Edit, Activate/Deactivate, Duplicate, Delete"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Scorers", embed: "/studio/agents/1?tab=scorers", img: "images/scorers/agent-scorers-tab.png" }
+    },
+    {
+      section: "Every Entry Point", nav: "All The Paths", kind: "diagram",
+      eyebrow: "The complete map",
+      title: "Every way scorers get created and applied.",
+      lead: "Two shared actions run throughout Studio: <strong>Create</strong> always opens the three-step New Scorer wizard (one scorer), and <strong>Apply</strong> always opens the multi-select picker (one or many existing scorers). They surface from the Scorers Hub, the agent Scorers tab, a single session, a bulk selection of sessions, and each session row — plus <em>Edit definition</em> reuses the wizard for changes.",
+      diagram: {
+        entriesLabel: "Where it starts",
+        entries: [
+          { t: "Scorers Hub", sub: "“New Scorer” button", acts: ["C"] },
+          { t: "Agent · Scorers tab", sub: "per-agent “New Scorer”", acts: ["C"] },
+          { t: "Session detail", sub: "three-dots menu", acts: ["C", "A"] },
+          { t: "Bulk selection", sub: "Bulk Actions menu", acts: ["C", "A"] },
+          { t: "Session row", sub: "row overflow menu", acts: ["C", "A"] },
+          { t: "Scorer detail", sub: "Edit definition", acts: ["E"] }
+        ],
+        actions: [
+          { key: "C", title: "Create", sub: "opens the three-step New Scorer wizard", detail: "One new scorer · Type · Configure · Test" },
+          { key: "A", title: "Apply", sub: "opens the multi-select scorer picker", detail: "One or many existing scorers, in one step" },
+          { key: "E", title: "Edit", sub: "reopens the wizard, pre-filled", detail: "Custom scorers only" }
+        ],
+        legend: "<b>C</b> Create &nbsp;·&nbsp; <b>A</b> Apply &nbsp;·&nbsp; <b>E</b> Edit — each entry point shows which actions it offers"
+      }
+    },
+
+    /* ---------------- THE LOOP ---------------- */
+    {
+      section: "The Loop", nav: "Observe → Optimize", kind: "closing",
+      eyebrow: "Closing the loop",
+      h1: "From a verdict to a better agent.",
+      lead: "Scorers are the measurement layer of Observe &amp; Optimize: define the bar once, apply it from wherever you find the evidence, and watch the trend move as you improve. One objective standard across tests, sessions, and analytics — so every improvement is provable and every regression is caught early.",
+      pills: [
+        "Observe — grade real sessions against a defined bar",
+        "Optimize — edit, re-run, and re-activate",
+        "Prove it — trends and averages, never a vibe"
+      ]
+    }
+  ];
+
+  /* ====================================================================
+     RENDERING
+     ==================================================================== */
+  const stageEl = document.getElementById("slide");
+  const railEl = document.getElementById("rail");
+  const fillEl = document.getElementById("progressFill");
+  const navCur = document.getElementById("navCur");
+  const navTot = document.getElementById("navTot");
+  const navSection = document.getElementById("navSection");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  let current = 0;
+  const total = slides.length;
+  navTot.textContent = total;
+
+  function mediaHTML(m) {
+    if (!m) return "";
+    // `embed` is an app-relative path (e.g. "/studio/scorers/101"); appUrl()
+    // resolves it against the running app (deployed sibling, or ?app= override).
+    // Used for the live iframe AND for the "Open" link on screenshot slides.
+    const src = appUrl(m.embed);
+    const label = m.url || m.embed || "";
+    const openLink = `<a class="browser__open" href="${src}" target="_blank" rel="noopener" title="Open the live screen in a new tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>Open
+      </a>`;
+
+    // Screenshot slides: a captured product STATE (open modal, open menu,
+    // selected rows) that a live iframe can't force. `img` is a path relative
+    // to this deck (e.g. "images/scorers/session-menu-open.png"). The browser
+    // chrome + live "Open" link are preserved so the real screen is one click
+    // away. Prefer this over an iframe whenever m.img is present.
+    const body = m.img
+      ? `<div class="browser__body browser__body_shot">
+           <img class="browser__shot" src="${m.img}" alt="${label}" loading="lazy" />
+         </div>`
+      : `<div class="browser__body">
+           <iframe class="browser__frame" data-embed="${src}" title="${label}" loading="lazy" scrolling="yes"></iframe>
+         </div>`;
+
+    return `
+      <div class="browser">
+        <div class="browser__bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="browser__url">${label}</span>
+          ${openLink}
+        </div>
+        ${body}
+      </div>`;
+  }
+
+  // Scale every live iframe so a desktop-width (EMBED_W) render fits the frame.
+  function scaleFrames() {
+    document.querySelectorAll(".browser__frame").forEach((f) => {
+      const body = f.parentElement;
+      const w = body.clientWidth;
+      const h = body.clientHeight;
+      if (!w || !h) return;
+      const scale = w / EMBED_W;
+      f.style.width = EMBED_W + "px";
+      f.style.height = Math.ceil(h / scale) + "px";
+      f.style.transform = "scale(" + scale + ")";
+      const src = f.getAttribute("data-embed");
+      if (src && f.src !== src && !f.dataset.loaded) {
+        f.dataset.loaded = "1";
+        f.src = src;
+      }
+    });
+  }
+
+  function narrHTML(s) {
+    const feat = s.feat ? `<ul class="feat">${s.feat.map(f => `<li>${f}</li>`).join("")}</ul>` : "";
+    const body = (s.body || []).map(p => `<p>${p}</p>`).join("");
+    const stat = s.stat ? `<div class="stat"><span class="stat__val">${s.stat.value}</span><span class="stat__lbl">${s.stat.label}</span></div>` : "";
+    return `<div class="narr">
+      <span class="eyebrow">${s.eyebrow || ""}</span>
+      <h2>${s.title || ""}</h2>
+      ${body}${feat}${stat}
+    </div>`;
+  }
+
+  function logoSVG() {
+    return `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 4.6L19 8.4l-3.4 3.4.8 4.9L12 14.9 7.6 16.7l.8-4.9L5 8.4l4.8-.8L12 3z" fill="currentColor"/></svg>`;
+  }
+
+  // Connector with a label above the arrow line and a faint caption below.
+  function arrowHTML(a) {
+    return `<div class="ia-arrow">
+      <span class="ia-arrow__label">${a.label}</span>
+      <span class="ia-arrow__line"></span>
+      <span class="ia-arrow__sub">${a.sub || ""}</span>
+    </div>`;
+  }
+
+  // The scorer "paths" map: entry points on the left → the two shared actions
+  // (Create, Apply) plus Edit on the right. Color-coded C/A/E badges show which
+  // action(s) each entry point offers. A static diagram (no app screen for it).
+  function diagramHTML(s) {
+    const d = s.diagram;
+    const badge = (k) => `<span class="act-badge act-badge_${k.toLowerCase()}">${k}</span>`;
+
+    const entries = `<div class="ia-card paths__col">
+      <div class="paths__col-label">${d.entriesLabel}</div>
+      ${d.entries.map(e => `<div class="path-entry">
+        <div class="path-entry__text"><b>${e.t}</b><span class="path-entry__sub">${e.sub}</span></div>
+        <div class="path-entry__acts">${e.acts.map(badge).join("")}</div>
+      </div>`).join("")}
+    </div>`;
+
+    const actions = `<div class="paths__actions">
+      ${d.actions.map(a => `<div class="ia-card path-action">
+        <div class="path-action__head">${badge(a.key)}<span class="path-action__title">${a.title}</span></div>
+        <p class="path-action__sub">${a.sub}</p>
+        <p class="path-action__detail">${a.detail}</p>
+      </div>`).join("")}
+    </div>`;
+
+    const legend = d.legend ? `<p class="paths__legend">${d.legend}</p>` : "";
+
+    return `<div class="ia">
+      <div class="ia__head">
+        <span class="eyebrow">${s.eyebrow}</span>
+        <h2>${s.title}</h2>
+        <p>${s.lead}</p>
+      </div>
+      <div class="ia__canvas paths">
+        ${entries}
+        ${arrowHTML({ label: "opens", sub: "two shared actions" })}
+        ${actions}
+        ${legend}
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    const s = slides[current];
+    stageEl.className =
+      "slide" +
+      (s.kind === "title" || s.kind === "closing" ? " is-hero" : "") +
+      (s.kind === "diagram" ? " is-diagram" : "");
+
+    if (s.kind === "diagram") {
+      stageEl.innerHTML = diagramHTML(s);
+    } else if (s.kind === "title" || s.kind === "closing") {
+      const meta = s.meta ? `<div class="hero__meta">${s.meta.map(m => `<div><div class="v">${m.v}</div><div class="l">${m.l}</div></div>`).join("")}</div>` : "";
+      const pills = s.pills ? `<div class="hero__pills">${s.pills.map(p => `<span class="pill">${p}</span>`).join("")}</div>` : "";
+      stageEl.innerHTML = `<div class="hero">
+        <div class="hero__logo">${logoSVG()}</div>
+        <span class="eyebrow">${s.eyebrow}</span>
+        <h1>${s.h1}</h1>
+        <p>${s.lead}</p>
+        ${meta}${pills}
+      </div>`;
+    } else {
+      stageEl.innerHTML = narrHTML(s) + `<div class="media">${mediaHTML(s.media)}</div>`;
+      // Scale the live iframe after the new layout settles.
+      requestAnimationFrame(scaleFrames);
+    }
+
+    // progress + navigator
+    fillEl.style.width = ((current + 1) / total * 100) + "%";
+    navCur.textContent = current + 1;
+    navSection.textContent = s.section || "";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+
+    // rail active state
+    [...railEl.querySelectorAll(".rail__item")].forEach((el, i) => {
+      el.classList.toggle("is-active", i === current);
+      if (i === current) el.scrollIntoView({ block: "nearest" });
+    });
+
+    // hash for shareability
+    history.replaceState(null, "", "#" + (current + 1));
+  }
+
+  function buildRail() {
+    let html = "";
+    let lastSection = null;
+    slides.forEach((s, i) => {
+      if (s.section !== lastSection) {
+        html += `<div class="rail__section">${s.section}</div>`;
+        lastSection = s.section;
+      }
+      html += `<button class="rail__item" data-i="${i}">
+        <span class="rail__num">${i + 1}</span>
+        <span class="rail__label">${s.nav}</span>
+      </button>`;
+    });
+    railEl.innerHTML = html;
+    railEl.querySelectorAll(".rail__item").forEach(btn => {
+      btn.addEventListener("click", () => go(parseInt(btn.dataset.i, 10)));
+    });
+  }
+
+  function go(i) {
+    current = Math.max(0, Math.min(total - 1, i));
+    render();
+  }
+
+  prevBtn.addEventListener("click", () => go(current - 1));
+  nextBtn.addEventListener("click", () => go(current + 1));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { go(current + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { go(current - 1); e.preventDefault(); }
+    else if (e.key === "Home") { go(0); }
+    else if (e.key === "End") { go(total - 1); }
+  });
+
+  // Re-scale the live iframe when the window resizes (debounced via rAF).
+  let resizeRaf = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(scaleFrames);
+  });
+
+  // init (respect #N in the URL)
+  buildRail();
+  const fromHash = parseInt((location.hash || "").replace("#", ""), 10);
+  if (fromHash >= 1 && fromHash <= total) current = fromHash - 1;
+  render();
+  </script>
+</body>
+</html>

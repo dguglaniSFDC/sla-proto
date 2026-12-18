@@ -1,0 +1,576 @@
+html.builder-active {
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: none;
+}
+
+/* Tab bar: unselected tab labels render at a heavy weight by default. Soften
+   them to regular so only the active tab (color + underline) reads as
+   selected. Global because the LBC tab link lives in its own shadow scope. */
+.slds-tabs_default__item:not(.slds-is-active) .slds-tabs_default__link,
+.slds-tabs_scoped__item:not(.slds-is-active) .slds-tabs_scoped__link {
+    font-weight: var(--slds-g-font-weight-4, 400);
+}
+
+/* Tab content: always leave at least 24px between the tab bar and the content
+   below it (SLDS defaults to 16px). Global because the tab content panel lives
+   in the lightning-tabset synthetic-shadow scope, so component CSS can't reach
+   it; applies to every tabbed object page (e.g. agent detail). */
+.slds-tabs_default__content,
+.slds-tabs_scoped__content {
+    padding-top: var(--slds-g-spacing-5, 1.5rem);
+}
+
+/* Vertically center the icon + label in lightning-buttons. By default the
+   inline icon sits on the text baseline and reads as too low; make the button
+   an inline flex row that centers its content, and give the primitive icon a
+   flex box so it aligns to the optical center of the label. */
+.slds-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slds-button .slds-button__icon,
+.slds-button lightning-primitive-icon {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}
+
+/* Caption icons (Observability / Security & data footnotes): the lightning-icon
+   element box is centered by the flex parent, but the inner svg sits
+   baseline-aligned and reads as slightly high. Make the icon element a flex
+   box and center its svg so it lines up with the caption text. */
+.c-settings__caption-icon,
+.c-settings__caption-icon.slds-icon_container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.c-settings__caption-icon lightning-primitive-icon,
+.c-settings__caption-icon svg {
+    display: block;
+}
+
+/* Docked-right panel: drop the default drop-shadow in favor of a 1px grey-90
+   border so it matches the flat chrome elsewhere in the app. */
+.slds-panel_docked-right,
+.slds-panel--docked-right {
+    box-shadow: none;
+    border-right: var(--slds-g-sizing-border-1, 1px) solid
+        var(--slds-g-color-palette-neutral-90, #e5e5e5);
+}
+
+/* Data tables: slds-table_cell-buffer adds 24px (1.5rem) of left padding to
+   every table's first column, which pushes the first column off the table/card
+   edge. Trim it back to the base 8px cell padding so the first column aligns
+   with the edge. EVERY data table should carry the shared `c-data-table` marker
+   class so it inherits this fix automatically and we never patch it per-table
+   again. */
+.c-data-table tr > th:first-child,
+.c-data-table tr > td:first-child {
+    padding-left: var(--slds-g-spacing-2, 0.5rem);
+}
+
+/* Modals: cap every lightning/modal at 560px wide. SLDS sets the container
+   width via SIZE-VARIANT selectors - .slds-modal_medium .slds-modal__container
+   { max-width: 75rem } (every modal here opens size="medium") - whose (0,2,0)
+   specificity outranks a plain .slds-modal__container (0,1,0), so an unflagged
+   cap is silently ignored. !important is the only author-origin override that
+   beats a more-specific competitor on the same property, so it is required
+   here (a sanctioned exception to the no-!important rule for this cross-cutting
+   cap). min-width is also reset: SLDS floors every size variant at min-width
+   40rem (640px), which would otherwise override the 560px cap. Global because
+   the modal renders in the shared overlay container, outside component scope.
+   35rem has no SLDS sizing hook, so the literal is used with this note. */
+.slds-modal__container {
+    max-width: 560px !important; /* 35rem; no SLDS sizing hook for modal width */
+    min-width: 0 !important; /* defeat SLDS min-width:40rem (640px) on size variants */
+}
+
+/* Apply-fixes modal: the only size="large" modal in the app, so the
+   size-variant selector .slds-modal_large doubles as a per-modal discriminator.
+   It needs more room than the 560px cap to show the .agent config diff, so widen
+   it to 800px. Specificity (0,2,0) matches SLDS's own .slds-modal_large
+   .slds-modal__container rule and beats the (0,1,0) cap above, but both author
+   rules use !important; the later/more-specific one wins, so this override holds.
+   50rem has no SLDS sizing hook, so the literal is used with this note. */
+.slds-modal_large .slds-modal__container {
+    max-width: 800px !important; /* 50rem; no SLDS sizing hook for modal width */
+}
+
+/* New-scorer wizard: opens size="medium" (so it can't use a size-variant class
+   as a discriminator - "medium" is shared by many modals). Instead key off the
+   modal's own body root (.c-new-scorer), which - in synthetic shadow, a single
+   flattened DOM tree - is a real descendant of this container. Specificity
+   (0,2,0) + !important clears the 560px base cap so the wizard gets 720px.
+   45rem has no SLDS sizing hook, so the literal is used with this note. */
+.slds-modal__container:has(.c-new-scorer) {
+    max-width: 720px !important; /* 45rem; no SLDS sizing hook for modal width */
+}
+
+/* Global Header: Action Icons */
+.lightning-button-menu_custom .slds-button__icon {
+    fill: light-dark(var(--slds-g-color-palette-neutral-60), var(--slds-g-color-palette-neutral-40));
+}
+
+.lightning-button-menu_custom:hover .slds-button__icon {
+    fill: light-dark(var(--slds-g-color-palette-neutral-50), var(--slds-g-color-palette-neutral-30));
+}
+
+.lightning-button-menu_custom lightning-primitive-icon:nth-of-type(2) {
+    display: none;
+}
+
+.lightning-button-menu_custom .slds-button:first-child {
+    border-inline-end-width: var(--slds-g-border-width-1, 1px);
+}
+
+.lightning-button-menu_custom .slds-button_icon-container-more {
+    line-height: inherit;
+}
+
+/* Service → Help Agents row-action menu: lightning-button-menu always appends
+   its built-in `utility:down` caret unless the icon is `utility:down`/
+   `utility:chevrondown`. With a `threedots_vertical` kebab we want the dots
+   ALONE, so hide that trailing caret (the 2nd primitive-icon in the button).
+   Scoped to this menu's marker class; reaches the child shadow via synthetic
+   shadow, exactly like the global-header menu rule above. */
+.c-help-agents__row-menu lightning-primitive-icon:nth-of-type(2) {
+    display: none;
+}
+
+/* Agent card (ui-agent-card) overflow menu: the kebab dropdown auto-sizes to
+   its trigger and renders too narrow for "Duplicate"/"Archive". Give it a
+   comfortable floor. Scoped to the card's action wrapper (.c-agent-card__actions);
+   reaches the menu's child shadow via synthetic shadow, like the rules above.
+   200px has no SLDS sizing hook (sizing-10 is 48px, the scale stops well below),
+   so the literal is used with this note. */
+.c-agent-card__actions .slds-dropdown {
+    min-width: 200px; /* no SLDS sizing hook maps to this menu width */
+}
+
+/* ======================================================================== */
+/* Requirements docs (page-requirements): typography for rendered markdown.  */
+/* The PRD markdown is injected via lwc:dom="manual", so it carries no c-*    */
+/* classes and lives outside the component's scoped styles — these rules are  */
+/* GLOBAL but tightly scoped under `.c-req__doc` so they can't leak. Element  */
+/* selectors are unavoidable here (the markdown emits bare h1/p/table/etc.).  */
+/* ======================================================================== */
+.c-req__doc {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-base, 0.8125rem);
+    line-height: var(--slds-g-font-line-height-4, 1.5);
+}
+
+.c-req__doc h1,
+.c-req__doc h2,
+.c-req__doc h3,
+.c-req__doc h4,
+.c-req__doc h5,
+.c-req__doc h6 {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    line-height: var(--slds-g-font-line-height-2, 1.25);
+}
+
+.c-req__doc h1 {
+    font-size: var(--slds-g-font-scale-5, 1.75rem);
+    margin: 0 0 var(--slds-g-spacing-5, 1.5rem);
+}
+
+.c-req__doc h2 {
+    font-size: var(--slds-g-font-scale-4, 1.5rem);
+    margin: var(--slds-g-spacing-6, 2rem) 0 var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-req__doc h3 {
+    font-size: var(--slds-g-font-scale-3, 1.25rem);
+    margin: var(--slds-g-spacing-5, 1.5rem) 0 var(--slds-g-spacing-3, 0.75rem);
+}
+
+.c-req__doc h4 {
+    font-size: var(--slds-g-font-scale-2, 1rem);
+    margin: var(--slds-g-spacing-5, 1.5rem) 0 var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-req__doc h5,
+.c-req__doc h6 {
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    margin: var(--slds-g-spacing-4, 1rem) 0 var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-req__doc p,
+.c-req__doc ul,
+.c-req__doc ol,
+.c-req__doc blockquote {
+    margin: 0 0 var(--slds-g-spacing-4, 1rem);
+}
+
+.c-req__doc ul,
+.c-req__doc ol {
+    padding-left: var(--slds-g-spacing-5, 1.5rem);
+}
+
+.c-req__doc li {
+    margin-bottom: var(--slds-g-spacing-1, 0.25rem);
+}
+
+.c-req__doc a {
+    color: var(--slds-g-color-accent-2, #0250d9);
+    text-decoration: none;
+}
+
+.c-req__doc a:hover {
+    text-decoration: underline;
+}
+
+.c-req__doc strong {
+    font-weight: var(--slds-g-font-weight-6, 600);
+}
+
+/* Inline code + code blocks: tinted surface, monospace. */
+.c-req__doc code {
+    font-family: var(--slds-g-font-family-monospace, monospace);
+    font-size: 0.9em; /* relative to the surrounding text; no hook for em-scale */
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+    padding: 0.0625rem var(--slds-g-spacing-1, 0.25rem); /* 1px; no hook for hairline pad */
+}
+
+.c-req__doc pre {
+    margin: 0 0 var(--slds-g-spacing-4, 1rem);
+    padding: var(--slds-g-spacing-4, 1rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    border-radius: var(--slds-g-radius-border-2, 0.5rem);
+    overflow-x: auto;
+}
+
+.c-req__doc pre code {
+    background: none;
+    padding: 0;
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+/* Blockquote: a soft callout, no colored left rail (banned). */
+.c-req__doc blockquote {
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    border-radius: var(--slds-g-radius-border-2, 0.5rem);
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-req__doc blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+/* Tables: full-width, light hairlines, tinted header row. */
+.c-req__doc table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 var(--slds-g-spacing-5, 1.5rem);
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-req__doc th,
+.c-req__doc td {
+    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-3, 0.75rem);
+    border: var(--slds-g-sizing-border-1, 1px) solid
+        var(--slds-g-color-palette-neutral-90, #e5e5e5);
+    text-align: left;
+    vertical-align: top;
+}
+
+.c-req__doc th {
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    font-weight: var(--slds-g-font-weight-6, 600);
+}
+
+.c-req__doc hr {
+    border: 0;
+    border-top: var(--slds-g-sizing-border-1, 1px) solid
+        var(--slds-g-color-palette-neutral-90, #e5e5e5);
+    margin: var(--slds-g-spacing-6, 2rem) 0;
+}
+
+.c-req__doc img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Mermaid placeholder: before render it shows the raw definition in a code
+   block; after render it holds the centered SVG. */
+.c-req__doc .c-req-md__mermaid {
+    font-family: var(--slds-g-font-family-monospace, monospace);
+    font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+    white-space: pre-wrap;
+}
+
+.c-req__doc .c-req-md__mermaid_done {
+    display: flex;
+    justify-content: center;
+    background: none;
+    padding: var(--slds-g-spacing-4, 1rem) 0;
+    white-space: normal;
+}
+
+.c-req__doc .c-req-md__mermaid_done svg {
+    max-width: 100%;
+    height: auto;
+}
+
+/* New scorer wizard: the grading-rubric / prompt textarea defaults to 2 rows
+   (~57px), which is cramped for the multi-paragraph rubrics these scorers use.
+   lightning-textarea renders its <textarea> in synthetic-shadow within the
+   component's own style scope, so the modal's scoped CSS can't reach it — this
+   un-scoped rule (matched via the c-new-scorer__prompt-input marker class) is
+   the only place that can. Target the bare <textarea> element (not .slds-*) so
+   this stays a c-* scoped rule, not an SLDS class override. Taller default;
+   still user-resizable. --slds-g-sizing-13 = 10rem = 160px (~8 rows). */
+.c-new-scorer__prompt-input textarea {
+    min-height: var(--slds-g-sizing-13, 10rem);
+}
+
+/* ======================================================================== */
+/* Shared chat composer box (c-composer__*): the bordered editor holding the  */
+/* input row + a toolbar row (+ on the left, voice/dictate or Send on the     */
+/* right). ONE definition consumed by BOTH the Service chat (serviceChat) and */
+/* Studio chat (page/chat) composers so the two stay pixel-identical. Lives   */
+/* in global.css (not a component scope) for the same reason the textarea     */
+/* rule below does: the styled nodes sit in each page's own synthetic-shadow  */
+/* scope, and a global rule matched via the c-composer__* marker classes is   */
+/* the only place that reaches both. Page-specific chrome (the .c-*__composer */
+/* wrapper width/animation, docked padding, and the Service flow drawers)     */
+/* stays in each page's own CSS. */
+/* ======================================================================== */
+
+/* The editor box IS the visible border (the input sheds its own below). Ring
+   is a soft lavender→blue gradient (Figma "Prompt Bar", rectangular variant),
+   drawn as two background layers clipped to padding-box/border-box so no extra
+   wrapper element is needed for the border effect. */
+.c-composer__editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    /* 82px composer box; no SLDS sizing hook is within ~2px (sizing-12 is
+       80px) so the literal is used with this note. */
+    min-height: 82px;
+    padding: var(--slds-g-spacing-3, 0.75rem) var(--slds-g-spacing-4, 1rem);
+    border: var(--slds-g-sizing-border-2, 2px) solid transparent;
+    border-radius: var(--slds-g-radius-border-3, 0.75rem);
+    background-image: linear-gradient(
+            var(--slds-g-color-surface-container-1, #ffffff),
+            var(--slds-g-color-surface-container-1, #ffffff)
+        ),
+        linear-gradient(173deg, #f2d5ff 0%, #d5e5ff 50%, #f2d5ff 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    /* Soft single-layer elevation from the Figma spec; no shadow hook matches
+       this simple drop shadow (the SLDS shadow hooks are multi-layer). */
+    box-shadow: 0 5px 6px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    transition: box-shadow 0.15s ease;
+}
+
+/* Typing/active state: while the input inside has focus, the same gradient
+   border deepens and the elevation lifts slightly so the composer visibly
+   "wakes up" -- richer stops of the existing lavender-to-blue pair plus a
+   matching soft glow. */
+.c-composer__editor:focus-within {
+    background-image: linear-gradient(
+            var(--slds-g-color-surface-container-1, #ffffff),
+            var(--slds-g-color-surface-container-1, #ffffff)
+        ),
+        linear-gradient(173deg, #e6b8ff 0%, #b8d4ff 50%, #e6b8ff 100%);
+    box-shadow: 0 5px 6px rgba(0, 0, 0, 0.06), 0 0 0 3px rgba(213, 190, 255, 0.35);
+}
+
+/* Input fills the top of the editor and sheds its own border/shadow/bg so it
+   reads as one field inside the box. Component hooks (sanctioned), never
+   .slds-* overrides. It's a textarea (long messages must wrap), so the hooks
+   are the textarea set and its own padding is zeroed out -- the editor box
+   already provides the inset, and any field padding here would misalign the
+   text from the toolbar below it. */
+.c-composer__input {
+    flex: 1 1 auto;
+    padding: var(--slds-g-spacing-1, 0.25rem) 0 0;
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    --slds-c-textarea-color-border: transparent;
+    --slds-c-textarea-shadow: none;
+    --slds-c-textarea-shadow-focus: none;
+    --slds-c-textarea-color-background: transparent;
+    --slds-c-textarea-color-background-focus: transparent;
+    --slds-c-textarea-spacing-inline-start: 0;
+    --slds-c-textarea-spacing-inline-end: 0;
+    --slds-c-textarea-spacing-block-start: 0;
+    --slds-c-textarea-spacing-block-end: 0;
+    /* One line at rest: the editor box sets the composer's height, not the
+       field's default two rows. */
+    --slds-c-textarea-sizing-min-height: calc(
+        var(--slds-g-font-line-height-3, 1.375) *
+            var(--slds-g-font-scale-1, 0.875rem)
+    );
+}
+
+.c-composer__toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-composer__toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    /* Reserve a constant row height so swapping a text button (~30px) for the
+       smaller Send icon button doesn't shift the toolbar vertically. 2rem
+       clears both; children stay centered. */
+    min-height: var(--slds-g-sizing-9, 2rem);
+}
+
+/* Add ("+") button: Figma's Prompt Bar spec gives it a 20x20 circular target
+   (sizing-6) with a smaller glyph inside -- the LBC bare/small default glyph
+   doesn't land there, so the icon is pinned to sizing-4 (12px, ~1.7px off the
+   spec's 13.667px -- the closest hook, within the ~2px tolerance). A hover fill
+   signals it's tappable now that it reads as its own button. */
+.c-composer__add {
+    --slds-c-icon-sizing: var(--slds-g-sizing-4, 0.75rem);
+    width: var(--slds-g-sizing-6, 1.25rem);
+    height: var(--slds-g-sizing-6, 1.25rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--slds-g-radius-border-circle, 100%);
+}
+
+.c-composer__add:hover {
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+}
+
+/* Voice button: Figma's own "voice" glyph is a 4-bar equalizer/waveform, not an
+   SLDS utility icon -- built here from the same flat bars the Figma layer uses
+   (there's no vector asset to export; the source is bars, not a path), centered
+   in a 16x16 target (sizing-5) to match the spec. */
+.c-composer__voice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 1.5px gap between bars per the Figma layout; no spacing hook this small. */
+    gap: 1.5px;
+    width: var(--slds-g-sizing-5, 1rem);
+    height: var(--slds-g-sizing-5, 1rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.c-composer__voice-bar {
+    width: var(--slds-g-sizing-1, 2px);
+    /* Figma uses a 1px bar radius; no radius hook lands within ~2px of that
+       (radius-1 is 4px), so the literal is used with this note. */
+    border-radius: 1px;
+    background: var(--slds-g-color-on-surface-1, #5c5c5c);
+}
+
+.c-composer__voice-bar:nth-child(1),
+.c-composer__voice-bar:nth-child(4) {
+    height: var(--slds-g-sizing-2, 4px);
+}
+
+.c-composer__voice-bar:nth-child(2) {
+    height: var(--slds-g-sizing-3, 8px);
+}
+
+.c-composer__voice-bar:nth-child(3) {
+    height: 14px;
+}
+
+.c-composer__voice:hover .c-composer__voice-bar {
+    background: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+/* Dictate button: Figma pairs the bars icon above with a separate mic glyph in
+   its own slot, so this sits alongside (not instead of) .c-composer__voice. Its
+   14x14 SVG (fill set to currentColor so hover can recolor it the same way the
+   bars do) sits in the same 16x16 target as the bars icon. */
+.c-composer__dictate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--slds-g-sizing-5, 1rem);
+    height: var(--slds-g-sizing-5, 1rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    cursor: pointer;
+}
+
+.c-composer__dictate svg {
+    width: 14px;
+    height: 14px;
+}
+
+.c-composer__dictate:hover {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+}
+
+/* The composer field is a lightning-textarea so a long message wraps instead of
+   running off the side of the box. Same synthetic-shadow problem as the rules
+   above -- the inner <textarea> sits in the component's own style scope, so
+   this un-scoped rule (matched via the c-composer__input marker class) is the
+   only place that can reach it. field-sizing grows the field line by line as
+   you type, up to a cap where it starts scrolling instead, so the composer can
+   never eat the thread. Unbroken strings (pasted URLs, IDs) break rather than
+   force a sideways scrollbar, and the drag handle is off: the height is the
+   content's business. */
+.c-composer__input textarea {
+    field-sizing: content;
+    /* ~8 lines of 14px/1.375 text before it scrolls. */
+    max-height: var(--slds-g-sizing-13, 10rem);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    resize: none;
+}
+
+/* The editor box around this field owns the focus treatment (its gradient ring
+   deepens), so the field itself must stay borderless when focused. The resting
+   border goes through the --slds-c-textarea-color-border hook; SLDS 2 has no
+   supported hook for the focus border, so it's neutralized here on the same
+   c-* scoped selector. */
+.c-composer__input textarea:focus {
+    border-color: transparent;
+}
+
+/* Inline <code> tokens inside a chat-card list-section body.
+   lightning-formatted-rich-text renders its value in an internal shadow
+   root, so a component-scoped selector inside chatCard.css can't reach
+   the <code> tags. This lives in global.css and matches through the
+   custom-element host (which sits in the outer scope), so the styling
+   applies whether shadow encapsulation is synthetic or native. Renders
+   inline names like `Find order` and `IF is_eligible = true` as
+   scannable pill-shaped chips — matches the Actions-pill treatment
+   in the same card body. */
+lightning-formatted-rich-text.c-chat-card__list-section-body code {
+    display: inline-block;
+    padding: 0.0625rem var(--slds-g-spacing-1, 0.25rem);
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    border: var(--slds-g-sizing-border-1, 1px) solid
+        var(--slds-g-color-palette-neutral-80, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+    font-family: var(--slds-g-font-family-monospace, Consolas, Menlo, Monaco, Courier, monospace);
+    font-size: 0.9em;
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    /* Keep the chip's contents on one line so the border never bisects
+       a token; if the chip won't fit on the current line, the whole
+       chip wraps to the next line as an atomic inline-block. */
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    max-width: 100%;
+    vertical-align: baseline;
+}

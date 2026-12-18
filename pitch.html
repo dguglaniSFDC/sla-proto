@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentforce Studio — Leadership Briefing</title>
+<style>
+  /* ===================================================================
+     Agentforce Studio — interactive pitch deck (light mode)
+     Self-contained: all styles + slide data + navigation live in this file.
+     Product slides embed LIVE iframes of the real app via appUrl(embed) — by
+     default the app published alongside this deck (hash routing); pass
+     ?app=http://localhost:3002 to point at the local dev server (path routing).
+     =================================================================== */
+  :root {
+    --font: "Salesforce Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+
+    --accent: #066afe;
+    --accent-soft: #eaf2ff;
+    --accent-ink: #0b4fc0;
+
+    --ink-1: #181818;   /* strongest */
+    --ink-2: #2e2e2e;
+    --ink-3: #5c5c5c;   /* body */
+    --ink-4: #747474;   /* muted */
+    --ink-5: #a0a0a0;   /* faint */
+
+    --line: #e5e5e5;
+    --line-strong: #d4d4d4;
+    --surface: #ffffff;
+    --canvas: #f4f5f7;
+    --canvas-2: #eceef1;
+
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10), 0 2px 6px rgba(16, 24, 40, 0.06);
+    --shadow-lg: 0 24px 60px rgba(16, 24, 40, 0.16), 0 6px 16px rgba(16, 24, 40, 0.08);
+
+    --rail-w: 268px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink-2);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  /* ---- Top progress bar ------------------------------------------- */
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: transparent;
+    z-index: 50;
+  }
+  .progress__fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---- App shell --------------------------------------------------- */
+  .shell {
+    display: grid;
+    grid-template-columns: var(--rail-w) 1fr;
+    height: 100vh;
+  }
+
+  /* ---- Left slide rail -------------------------------------------- */
+  .rail {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .rail__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px 14px;
+    flex: 0 0 auto;
+  }
+  .rail__logo {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1b96ff, #066afe 60%, #0b4fc0);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; flex: 0 0 auto;
+    box-shadow: var(--shadow-sm);
+  }
+  .rail__logo svg { width: 17px; height: 17px; }
+  .rail__brandtext { line-height: 1.15; }
+  .rail__brandtext b {
+    display: block;
+    font-size: 13.5px; font-weight: 600; color: var(--ink-1);
+    letter-spacing: -0.01em;
+  }
+  .rail__brandtext span {
+    font-size: 11px; color: var(--ink-4);
+  }
+
+  .rail__scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 6px 12px 18px;
+  }
+  .rail__scroll::-webkit-scrollbar { width: 8px; }
+  .rail__scroll::-webkit-scrollbar-thumb {
+    background: #dcdee2; border-radius: 8px; border: 2px solid var(--surface);
+  }
+
+  .rail__section {
+    padding: 14px 8px 4px;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--ink-5);
+  }
+  .rail__item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 0; background: transparent;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ink-3);
+    font-family: var(--font);
+    font-size: 12.5px; line-height: 1.3;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .rail__item:hover { background: var(--canvas); color: var(--ink-1); }
+  .rail__item.is-active {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .rail__num {
+    flex: 0 0 auto;
+    width: 20px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    font-size: 10.5px; font-weight: 600;
+    color: var(--ink-4);
+    background: var(--canvas-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail__item.is-active .rail__num {
+    background: var(--accent); color: #fff;
+  }
+  .rail__label { min-width: 0; }
+
+  /* ---- Main stage -------------------------------------------------- */
+  .stage {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(1200px 600px at 78% -8%, #ffffff 0%, rgba(255,255,255,0) 60%),
+      linear-gradient(180deg, #f7f8fa 0%, #eef0f3 100%);
+  }
+  .slide {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 40% 60%;
+    gap: 36px;
+    padding: 52px 56px 40px;
+    align-items: center;
+    animation: slidein 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slidein {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Narrative column */
+  .narr { min-width: 0; max-width: 540px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 16px;
+  }
+  .eyebrow::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .narr h2 {
+    margin: 0 0 16px;
+    font-size: 33px; line-height: 1.12; font-weight: 600;
+    letter-spacing: -0.02em; color: var(--ink-1);
+  }
+  .narr p {
+    margin: 0 0 14px;
+    font-size: 15px; line-height: 1.62; color: var(--ink-3);
+  }
+  .narr p strong { color: var(--ink-2); font-weight: 600; }
+
+  .feat { list-style: none; margin: 18px 0 0; padding: 0; }
+  .feat li {
+    position: relative;
+    padding: 7px 0 7px 26px;
+    font-size: 13.5px; line-height: 1.5; color: var(--ink-2);
+  }
+  .feat li::before {
+    content: "";
+    position: absolute; left: 0; top: 11px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .feat li b { font-weight: 600; color: var(--ink-1); }
+
+  .stat {
+    display: inline-flex; flex-direction: column;
+    margin-top: 22px; padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .stat__val {
+    font-size: 27px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--ink-1); line-height: 1;
+  }
+  .stat__val span { color: var(--accent); }
+  .stat__lbl {
+    margin-top: 5px; font-size: 12px; color: var(--ink-4);
+  }
+
+  /* Media column */
+  .media {
+    min-width: 0;
+    display: flex; align-items: center; justify-content: center;
+    height: 100%;
+  }
+
+  /* Browser-framed screenshot(s) */
+  .browser {
+    width: 100%;
+    height: 82vh;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .browser__bar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px;
+    background: #fafbfc;
+    border-bottom: 1px solid var(--line);
+  }
+  .browser__open {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; color: var(--ink-4);
+    text-decoration: none; white-space: nowrap;
+    padding: 3px 8px; border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color 120ms ease, color 120ms ease;
+  }
+  .browser__open:hover { border-color: var(--accent); color: var(--accent); }
+  .browser__open svg { width: 12px; height: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #d9dce1; }
+  .browser__url {
+    flex: 1 1 auto;
+    margin-left: 8px;
+    height: 22px;
+    display: flex; align-items: center;
+    padding: 0 12px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px; color: var(--ink-4);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  /* The body hosts a LIVE iframe of the actual product screen, rendered at a
+     desktop logical width and scaled down to fit the frame (so the real UI is
+     legible, not a squished thumbnail). The iframe itself scrolls. */
+  .browser__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--canvas);
+    position: relative;
+  }
+  .browser__frame {
+    position: absolute;
+    top: 0; left: 0;
+    border: 0;
+    transform-origin: top left;
+    background: var(--surface);
+  }
+  /* Loading shimmer behind the iframe until it paints */
+  .browser__body::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, #f0f1f3 0%, #f6f7f9 50%, #f0f1f3 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* Compare slide — two option cards */
+  .compare {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    max-height: 80vh;
+  }
+  .opt {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 22px 22px 24px;
+    display: flex; flex-direction: column;
+  }
+  .opt__tag {
+    align-self: flex-start;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-ink);
+    margin-bottom: 14px;
+  }
+  .opt__tag.is-b { background: var(--canvas-2); color: var(--ink-3); }
+  .opt h3 {
+    margin: 0 0 4px; font-size: 18px; font-weight: 600;
+    color: var(--ink-1); letter-spacing: -0.01em;
+  }
+  .opt__sub { margin: 0 0 16px; font-size: 12.5px; color: var(--ink-4); }
+  .opt ul { list-style: none; margin: 0 0 18px; padding: 0; }
+  .opt li {
+    position: relative; padding: 6px 0 6px 22px;
+    font-size: 12.5px; line-height: 1.45; color: var(--ink-2);
+  }
+  .opt li::before {
+    content: ""; position: absolute; left: 0; top: 10px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent-soft); box-shadow: inset 0 0 0 1.4px var(--accent);
+  }
+  .opt__best {
+    margin-top: auto;
+    padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--ink-3);
+  }
+  .opt__best b { color: var(--ink-1); font-weight: 600; }
+
+  /* Hero (title / closing) slide */
+  .slide.is-hero { grid-template-columns: 1fr; place-items: center; text-align: center; padding: 40px; }
+  .hero { max-width: 880px; }
+  .hero__logo {
+    width: 64px; height: 64px; margin: 0 auto 26px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1b96ff, #066afe 55%, #0b4fc0);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; box-shadow: var(--shadow-md);
+  }
+  .hero__logo svg { width: 34px; height: 34px; }
+  .hero .eyebrow { justify-content: center; }
+  .hero h1 {
+    margin: 0 0 20px;
+    font-size: 62px; line-height: 1.04; font-weight: 600;
+    letter-spacing: -0.035em; color: var(--ink-1);
+  }
+  .hero p {
+    margin: 0 auto; max-width: 660px;
+    font-size: 18px; line-height: 1.6; color: var(--ink-3);
+  }
+  .hero__meta {
+    margin-top: 34px;
+    display: flex; gap: 28px; justify-content: center; flex-wrap: wrap;
+  }
+  .hero__meta div { text-align: center; }
+  .hero__meta .v {
+    font-size: 26px; font-weight: 600; color: var(--ink-1);
+    letter-spacing: -0.02em;
+  }
+  .hero__meta .v span { color: var(--accent); }
+  .hero__meta .l { font-size: 12px; color: var(--ink-4); margin-top: 4px; }
+
+  .hero__pills {
+    margin-top: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+  .pill {
+    font-size: 12.5px; color: var(--ink-2);
+    padding: 7px 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ---- IA diagram slide (the map, shown before the tour) ----------- */
+  .slide.is-diagram {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    padding: 38px 50px 26px;
+  }
+  .ia { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .ia__head { text-align: center; max-width: 880px; margin: 0 auto 24px; }
+  .ia__head .eyebrow { justify-content: center; }
+  .ia__head h2 {
+    margin: 0 0 12px;
+    font-size: 30px; line-height: 1.14; font-weight: 600;
+    letter-spacing: -0.02em; color: var(--ink-1);
+  }
+  .ia__head p {
+    margin: 0 auto; max-width: 800px;
+    font-size: 13.5px; line-height: 1.62; color: var(--ink-3);
+  }
+  .ia__canvas {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 4px 0;
+  }
+
+  /* shared node card */
+  .ia-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 15px 15px 16px;
+  }
+
+  /* the nav spine = the whole Studio IA */
+  .ia-spine { width: 286px; flex: 0 0 auto; }
+  .ia-spine__app {
+    display: flex; align-items: center; gap: 9px; margin-bottom: 8px;
+  }
+  .ia-spine__logo {
+    width: 24px; height: 24px; border-radius: 7px;
+    background: linear-gradient(135deg, #1b96ff, #066afe 60%, #0b4fc0);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; flex: 0 0 auto;
+  }
+  .ia-spine__logo svg { width: 14px; height: 14px; }
+  .ia-spine__app b { font-size: 13px; font-weight: 600; color: var(--ink-1); }
+  .ia-sec { padding: 6px 0 1px; }
+  .ia-sec__label {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-5); margin-bottom: 5px;
+  }
+  .ia-sec__items { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ia-chip {
+    font-size: 10.5px; line-height: 1; color: var(--ink-2);
+    padding: 5px 8px; border-radius: 6px;
+    background: var(--canvas); border: 1px solid var(--line);
+  }
+  .ia-chip.is-hub,
+  .ia-chip.is-set {
+    background: var(--accent-soft); color: var(--accent-ink);
+    border-color: #bcd8ff; font-weight: 600;
+  }
+
+  /* connector between nodes */
+  .ia-arrow {
+    flex: 0 0 auto; width: 78px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .ia-arrow__label {
+    font-size: 10px; font-weight: 600; color: var(--accent-ink);
+    text-align: center; line-height: 1.25;
+  }
+  .ia-arrow__line {
+    width: 100%; height: 2px; position: relative;
+    background: var(--line-strong);
+  }
+  .ia-arrow__line::after {
+    content: ""; position: absolute; right: -1px; top: -4px;
+    border: 5px solid transparent; border-left-color: var(--line-strong);
+  }
+  .ia-arrow__sub { font-size: 9px; color: var(--ink-5); text-align: center; }
+
+  /* the hub = agent detail page (the centerpiece) */
+  .ia-hub {
+    width: 304px; flex: 0 0 auto;
+    background: var(--accent-soft);
+    border: 1.5px solid #bcd8ff;
+  }
+  .ia-node__eyebrow {
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent-ink);
+  }
+  .ia-node__title { margin: 4px 0 3px; font-size: 16px; font-weight: 600; color: var(--ink-1); }
+  .ia-node__sub { font-size: 11.5px; line-height: 1.4; color: var(--ink-3); margin-bottom: 12px; }
+  .ia-hub__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ia-tab {
+    font-size: 10.5px; color: var(--accent-ink);
+    background: var(--surface); border: 1px solid #cfe0ff;
+    padding: 5px 9px; border-radius: 999px;
+  }
+  .ia-tab.is-first { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+
+  /* the breakout = Agent Builder in a new tab (dashed = "elsewhere") */
+  .ia-builder { width: 206px; flex: 0 0 auto; border-style: dashed; }
+  .ia-builder__badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--ink-4);
+    padding: 4px 8px; border-radius: 999px;
+    background: var(--canvas); border: 1px solid var(--line);
+    margin-bottom: 9px;
+  }
+  .ia-builder__persona {
+    margin-top: 12px; font-size: 11px; line-height: 1.45; color: var(--ink-3);
+  }
+  .ia-builder__persona b { color: var(--ink-1); font-weight: 600; }
+
+  /* ---- Journey slide (a persona's path across the lifecycle) ------- */
+  .persona-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    margin: 4px 0 18px;
+  }
+  .persona-chip::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .narr p.journey__payoff {
+    margin-top: 18px; padding: 13px 16px;
+    background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px; line-height: 1.5; color: var(--accent-ink);
+  }
+  .narr p.journey__payoff b { color: var(--accent-ink); font-weight: 600; }
+
+  /* The step timeline fills the media column */
+  .journey-steps {
+    width: 100%; max-height: 82vh; overflow: auto;
+    display: flex; flex-direction: column;
+    padding: 4px 2px;
+  }
+  .jstep {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 14px;
+    padding: 0 0 16px 0;
+  }
+  .jstep:last-child { padding-bottom: 0; }
+  /* connector line down the number gutter */
+  .jstep:not(:last-child)::before {
+    content: "";
+    position: absolute; left: 14px; top: 30px; bottom: -2px;
+    width: 2px; background: var(--line);
+  }
+  .jstep__num {
+    z-index: 1;
+    width: 30px; height: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-size: 12.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-sm);
+  }
+  .jstep__card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    padding: 12px 14px 13px;
+  }
+  .jstep__head {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .jstep__stage {
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--accent-ink);
+    padding: 3px 8px; border-radius: 999px;
+    background: var(--accent-soft);
+  }
+  .jstep__screen {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink-1);
+    text-decoration: none;
+  }
+  .jstep__screen[href]:hover { color: var(--accent); }
+  .jstep__screen svg { width: 12px; height: 12px; opacity: 0.65; }
+  .jstep__what { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+
+  /* ---- Bottom navigator ------------------------------------------- */
+  .nav {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 28px 16px;
+    gap: 16px;
+  }
+  .nav__section {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-5);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .nav__ctrls { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .nav__btn {
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+  }
+  .nav__btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav__btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+  .nav__btn:disabled:hover { border-color: var(--line-strong); color: var(--ink-2); }
+  .nav__btn svg { width: 17px; height: 17px; }
+  .nav__count {
+    font-size: 13px; color: var(--ink-3);
+    font-variant-numeric: tabular-nums; min-width: 62px; text-align: center;
+  }
+  .nav__count b { color: var(--ink-1); font-weight: 600; }
+  .nav__hint {
+    flex: 1 1 0; text-align: right;
+    font-size: 11.5px; color: var(--ink-5);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  kbd {
+    font-family: var(--mono); font-size: 10.5px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px; padding: 1px 5px; color: var(--ink-3);
+  }
+
+  @media (max-width: 1080px) {
+    .slide { grid-template-columns: 1fr; gap: 22px; padding: 32px; }
+    .media { order: -1; }
+    .narr h2 { font-size: 26px; }
+    .hero h1 { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+  <div class="progress"><div class="progress__fill" id="progressFill"></div></div>
+
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail__brand">
+        <span class="rail__logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 4.6L19 8.4l-3.4 3.4.8 4.9L12 14.9 7.6 16.7l.8-4.9L5 8.4l4.8-.8L12 3z" fill="currentColor"/></svg>
+        </span>
+        <span class="rail__brandtext">
+          <b>Agentforce Studio</b>
+          <span>Leadership briefing</span>
+        </span>
+      </div>
+      <nav class="rail__scroll" id="rail"></nav>
+    </aside>
+
+    <main class="stage">
+      <section class="slide" id="slide"></section>
+      <div class="nav">
+        <div class="nav__section" id="navSection"></div>
+        <div class="nav__ctrls">
+          <button class="nav__btn" id="prevBtn" title="Previous (←)" aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="nav__count"><b id="navCur">1</b> / <span id="navTot">33</span></span>
+          <button class="nav__btn" id="nextBtn" title="Next (→)" aria-label="Next slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="nav__hint">Use <kbd>←</kbd> <kbd>→</kbd> to navigate</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  /* ====================================================================
+     SLIDE DATA — every claim is grounded in the actual Agentforce Studio
+     prototype. Each product slide embeds a LIVE iframe of the real screen.
+     ==================================================================== */
+  // Where the running app lives, and how its URLs are shaped.
+  //
+  //  • Shared / deployed (default): the app is published next to this deck on
+  //    the same host, so we target the sibling index.html and use HASH routing
+  //    (#/path) — the form GitHub Pages serves (see npm run build:gh-pages).
+  //    This makes a shared link's live embeds work with no query string.
+  //  • Local dev: pass ?app=http://localhost:3002 to point at the Vite dev
+  //    server, which uses PATH routing (/path). The override always uses paths.
+  const APP_OVERRIDE = new URLSearchParams(location.search).get("app");
+  // The directory this deck is served from, e.g.
+  // "https://host/pages/.../agentforce-studio-refresh/".
+  const APP_DIR = location.origin + location.pathname.replace(/[^/]*$/, "");
+  // Build a full URL to an app screen from an app-relative embed path
+  // (e.g. "/studio/agents/1?tab=scorers").
+  function appUrl(embed) {
+    const path = embed || "";
+    return APP_OVERRIDE
+      ? APP_OVERRIDE + path             // explicit origin (local dev): path routing
+      : APP_DIR + "index.html#" + path; // deployed sibling app: hash routing
+  }
+  // Logical desktop width the embedded screens render at before scaling.
+  const EMBED_W = 1280;
+
+  const slides = [
+    /* ---------------- OPENING ---------------- */
+    {
+      section: "Opening", nav: "Title", kind: "title",
+      eyebrow: "Leadership Briefing",
+      h1: "Agentforce Studio",
+      lead: "One workspace for the entire agent lifecycle — describe, build, test, ship, and optimize. No more digging through Salesforce Setup to turn things on."
+    },
+    {
+      section: "Opening", nav: "The problem",
+      eyebrow: "Why now",
+      title: "The pieces exist. They just don't close the loop.",
+      body: [
+        "We've shipped a lot of agent capability — but it landed as <strong>disconnected features</strong>. Building, testing, and observability live in separate places and don't tie together, so nothing shows you the whole picture of an agent. And the foundational switches — <strong>feature flags and permission sets</strong> — still live back in Salesforce <strong>Setup</strong>, away from where you actually work.",
+        "Agentforce Studio pulls that into a single, opinionated workspace that closes the loop: build → test → observe → optimize. The Agents list is the new home base — every agent, its status, and its health in one view."
+      ],
+      feat: [
+        "<b>Workspace, Build, Deploy, Observe</b> — the full lifecycle in one left nav",
+        "Build, test, and observability finally tied together per agent",
+        "The Setup switches surfaced in Studio, not hidden behind Setup nodes"
+      ],
+      media: { url: "studio.salesforce.com/agents", embed: "/studio/agents" }
+    },
+
+    /* ---------------- THE MAP (information architecture) ---------------- */
+    {
+      section: "Opening", nav: "The big picture", kind: "diagram",
+      eyebrow: "The information architecture",
+      title: "One workspace, one page per agent — and a separate room for building.",
+      lead: "Before the tour, the shape of it. A single left nav carries the whole lifecycle — Workspace, Tools, Observe &amp; Optimize, Documentation. The <strong>Agents</strong> list is home base; opening an agent lands you on <strong>one page</strong> that holds its whole operating picture. Hands-on authoring breaks out into <strong>Agent Builder in its own tab</strong> — and the switches that used to live in Setup now sit in <strong>Agentforce Settings</strong>.",
+      ia: {
+        spine: [
+          { label: "Workspace", items: [{ t: "Home" }, { t: "Agents", hub: true }] },
+          { label: "Tools", items: [{ t: "Prompt Templates" }, { t: "Models" }, { t: "Data Libraries" }, { t: "Actions" }, { t: "MCP Servers" }, { t: "Third Party Agents" }, { t: "Connections" }, { t: "Scorers" }] },
+          { label: "Observe & Optimize", items: [{ t: "Analytics" }, { t: "Sessions" }, { t: "Intents" }, { t: "Insights" }, { t: "Alerts" }] },
+          { label: "Documentation", items: [{ t: "CLI & VS Code" }, { t: "Labs" }] },
+          { label: "Configuration", items: [{ t: "Agentforce Settings", set: true }] }
+        ],
+        toHub: { label: "Open an agent", sub: "from the Agents list" },
+        hub: {
+          eyebrow: "The new information architecture",
+          title: "Agent detail",
+          sub: "The whole operating picture for one agent — health, build, and history — on a single page.",
+          tabs: ["Overview", "Connections", "Data Libraries", "Scorers", "Insights", "Golden Data", "Test Suites", "Versions"]
+        },
+        toBuilder: { label: "Open Builder ↗", sub: "new browser tab" },
+        builder: {
+          badge: "Opens in a new tab",
+          title: "Agent Builder",
+          sub: "Where subagents, prompts, and actions are authored.",
+          persona: "Separates the hands-on <b>builder</b> from the operators and owners who live in Studio."
+        }
+      }
+    },
+
+    /* ---------------- THE NEW INFORMATION ARCHITECTURE ---------------- */
+    {
+      section: "One agent, one page", nav: "Agent detail (IA)",
+      eyebrow: "The new information architecture",
+      title: "The whole operating picture — on one page.",
+      body: [
+        "This is the heart of the refresh. The agent detail page puts <strong>live health and current build side by side</strong>: Sessions, Deflection, CSAT, Avg Handle Time, and Escalation across the top; a 7-day deflection trend; and a Configuration card showing Model, Connections, Subagents, Actions, Knowledge sources, and Golden examples.",
+        "It's the operator-and-owner view of an agent. Hands-on editing stays in <strong>Agent Builder (opens in a new tab via “Open Builder”)</strong>, so monitoring and authoring don't crowd each other."
+      ],
+      feat: [
+        "<b>Overview</b> KPIs + trend + “Current build” in one view",
+        "Header actions: Share, Open Builder (new tab), version selector",
+        "Recent Sessions embedded, with “View all” drill-down"
+      ],
+      media: { url: "studio.salesforce.com/agents/1", embed: "/studio/agents/1?tab=overview" }
+    },
+    {
+      section: "One agent, one page", nav: "Tab · Connections",
+      eyebrow: "Agent detail · Connections",
+      title: "What this agent reaches.",
+      body: [
+        "The Connections tab lists every channel and system this agent is wired to — the integrations it can call, with their auth method and containment, all scoped to <em>this</em> agent.",
+        "What used to be a separate admin area is now a tab on the agent itself."
+      ],
+      feat: [
+        "Channels &amp; systems the agent is connected to",
+        "Auth method and containment per connection",
+        "Scoped to this agent — no cross-org hunting"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Connections", embed: "/studio/agents/1?tab=connections" }
+    },
+    {
+      section: "One agent, one page", nav: "Tab · Data Libraries",
+      eyebrow: "Agent detail · Data Libraries",
+      title: "What this agent grounds on.",
+      body: [
+        "The Data Libraries tab shows the indexed knowledge sources this agent answers from — the grounding behind its citations — with freshness and coverage.",
+        "Grounding lives next to performance, so you can connect a weak answer to a stale or missing source in the same context."
+      ],
+      feat: [
+        "Indexed knowledge sources powering this agent",
+        "Freshness and coverage at a glance",
+        "Reusable Data Libraries, attached per agent"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Data Libraries", embed: "/studio/agents/1?tab=data-libraries" }
+    },
+    {
+      section: "One agent, one page", nav: "Tab · Scorers",
+      eyebrow: "Agent detail · Scorers",
+      title: "How this agent's quality is measured.",
+      body: [
+        "The Scorers tab shows the evaluators grading this agent's responses — LLM-as-judge and deterministic checks like Coherence, Instruction following, and Subagent routing match — with their sampling rate, average score, and active state.",
+        "The same scorers power tests, sessions, and analytics, so quality means one consistent thing everywhere."
+      ],
+      feat: [
+        "Per-agent scorer roster with avg score + sampling",
+        "LLM-judge and deterministic checks side by side",
+        "Toggle active; the bar is objective, not a vibe"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Scorers", embed: "/studio/agents/1?tab=scorers" }
+    },
+    {
+      section: "One agent, one page", nav: "Tab · Insights",
+      eyebrow: "Agent detail · Insights",
+      title: "Where this agent can improve.",
+      body: [
+        "The Insights tab surfaces the optimization opportunities detected against this agent — quantified by impact and paired with pre-scoped <strong>Recommended Fixes</strong>.",
+        "The optimization loop closes on the same page you monitor — see the gap, apply the fix."
+      ],
+      feat: [
+        "Platform-detected and human-flagged insights",
+        "Value at risk + projected resolve per insight",
+        "“Help Me Fix” to apply a scoped recommendation"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Insights", embed: "/studio/agents/1?tab=insights" }
+    },
+    {
+      section: "One agent, one page", nav: "Tab · Golden Data",
+      eyebrow: "Agent detail · Golden Data",
+      title: "The eval sets that keep it honest.",
+      body: [
+        "The Golden Data tab holds this agent's captured datasets — the curated, known-good examples its tests run against. Capture any real session into Golden Data in one click.",
+        "Regression coverage lives with the agent, not in a separate testing console."
+      ],
+      feat: [
+        "Curated golden datasets for this agent",
+        "Capture from any session → instant regression test",
+        "Feeds the same scorers used in production"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Golden Data", embed: "/studio/agents/1?tab=golden-data" }
+    },
+    {
+      section: "One agent, one page", nav: "Tab · Versions",
+      eyebrow: "Agent detail · Versions",
+      title: "Its full deployment history.",
+      body: [
+        "The Versions tab is the agent's changelog — every version, who shipped it, when, and whether it's live or archived — as a table or cards.",
+        "Deployment history sits beside live health, so a metric shift can be traced to the release that caused it."
+      ],
+      feat: [
+        "Versioned history with author and timestamp",
+        "Live vs. archived status at a glance",
+        "Table or card view via the shared toolbar"
+      ],
+      media: { url: "studio.salesforce.com/agents/1 · Versions", embed: "/studio/agents/1?tab=versions" }
+    },
+
+    /* ---------------- ZERO TO ONE (condensed) ---------------- */
+    {
+      section: "Zero to one", nav: "Two ways in",
+      eyebrow: "Creating an agent · two options",
+      title: "Two front doors. Same destination: a working agent.",
+      body: [
+        "We give builders a choice, not one rigid path. Both routes are real and both end in an agent you can refine — the difference is the <strong>shape of the journey</strong>.",
+        "Either way, deep editing then continues in <strong>Agent Builder, which opens in its own tab</strong> — deliberately separating the hands-on <em>builder</em> from the operators and owners who live in Studio."
+      ],
+      media: {
+        compare: [
+          {
+            tag: "Option A", title: "Guided onboarding",
+            sub: "Linear · opinionated · ends live",
+            li: [
+              "Plain-language start; channels, knowledge &amp; capabilities inferred",
+              "Conditional theming + auto-generated test suites",
+              "Ends with a tested, live, shareable agent"
+            ],
+            best: "Best for <b>first-time builders</b> and <b>“see it come alive” demos</b>."
+          },
+          {
+            tag: "Option B", title: "Structured Create", b: true,
+            sub: "Compact · flexible · in-workspace",
+            li: [
+              "Three on-ramps: Assistant, Template, or Blank",
+              "Proven role templates; just name + channel to ship",
+              "Hands off to Agent Builder in a new tab"
+            ],
+            best: "Best for <b>experienced builders</b>, <b>template reuse</b>, and <b>quick drafting</b>."
+          }
+        ]
+      }
+    },
+    {
+      section: "Zero to one", nav: "Guided onboarding",
+      eyebrow: "Option A · Guided onboarding",
+      title: "Describe it in a sentence. Studio drafts the rest.",
+      body: [
+        "The guided flow is a full-screen, zero-to-one journey. It opens with one question — <strong>“What should your agent help with?”</strong> — infers channels, knowledge, and capabilities, then generates and runs starter test suites before finishing on a <strong>working, shareable agent</strong>.",
+        "From there, <strong>“Open in Builder” launches Agent Builder in a new tab</strong> for deeper editing — keeping the build surface distinct from the Studio workspace."
+      ],
+      feat: [
+        "Plain language in → channels &amp; capabilities pre-selected out",
+        "Auto-generated tests with one-click “Help Me Fix” on flagged cases",
+        "Ends live, then hands off to Agent Builder in its own tab"
+      ],
+      media: { url: "studio.salesforce.com/new-agent · Describe", embed: "/builder/agent-onboarding" }
+    },
+    {
+      section: "Zero to one", nav: "Structured Create",
+      eyebrow: "Option B · Create an agent",
+      title: "For builders who already know what they want.",
+      body: [
+        "The structured flow lives inside the workspace — no takeover. <strong>“How do you want to start?”</strong> offers three on-ramps: <strong>describe it to the Assistant</strong> (recommended), <strong>start from a template</strong>, or <strong>start blank</strong>.",
+        "Only a name and a channel are required to ship a draft; then it <strong>opens in Agent Builder (new tab)</strong> to refine subagents and prompts — the builder persona's home, kept separate from Studio."
+      ],
+      feat: [
+        "Three on-ramps: Assistant · Template · Blank",
+        "Six role templates (Support, Returns, IT Helpdesk, Sales…)",
+        "Minimal required fields — deep editing happens in Agent Builder"
+      ],
+      media: { url: "studio.salesforce.com/agents/new", embed: "/studio/agents/new" }
+    },
+
+    /* ---------------- AGENTFORCE SETTINGS ---------------- */
+    {
+      section: "Settings", nav: "Agentforce Settings",
+      eyebrow: "Turn it on — without Setup",
+      title: "Agentforce Settings: the switches, brought to you.",
+      body: [
+        "The platform switches that still live in Salesforce <strong>Setup</strong> — feature flags, permission sets, Trust Layer, Data Cloud retention — make builders leave Studio mid-flow. Agentforce Settings surfaces them in <strong>six labeled sections</strong> behind one sub-nav, right next to where the work happens.",
+        "Toggle Session Tracing, Analytics, and Next Gen Testing; mirror traces to your own OTLP endpoint for OTel/APM; see what's provisioned per org and per agent (<em>“On for 6 of 8 agents”</em>); govern PII, retention, model access, billing, and integrations — from one screen."
+      ],
+      feat: [
+        "General · Setup &amp; access · Observability · Security &amp; data · Usage &amp; billing · API &amp; integrations",
+        "“Legacy Setup Testing Center is being deprecated” — replaced by an in-Studio toggle",
+        "Falls through to Setup only for the residue, with a deep link"
+      ],
+      media: { url: "studio.salesforce.com/settings", embed: "/studio/settings" }
+    },
+
+    /* ---------------- WORKSPACE ---------------- */
+    {
+      section: "Workspace", nav: "Studio Home",
+      eyebrow: "Workspace · Home",
+      title: "The first screen already tells you what to do today.",
+      body: [
+        "Home greets the builder with the week in one line — <em>“6 agents live · 3,559 conversations this week · 74% deflection”</em> — then surfaces <strong>AI Recommendations</strong> and fixes flagged by service supervisors.",
+        "A persona switcher reshapes the KPI band for Builders, Operators, or Owners. It closes the loop: from observation straight back to the highest-value action."
+      ],
+      feat: [
+        "AI Recommendations — the week's top detected patterns",
+        "Flagged by Service Supervisors — human-sourced fixes",
+        "Primary KPIs + resolution and volume trends"
+      ],
+      media: { url: "studio.salesforce.com/studio-home", embed: "/studio/studio-home" }
+    },
+
+    /* ---------------- OBSERVE & OPTIMIZE ---------------- */
+    {
+      section: "Observe & optimize", nav: "Analytics",
+      eyebrow: "Observe &amp; optimize",
+      title: "Is the workforce fast, accurate, liked, and cheap?",
+      body: [
+        "Analytics answers that on one screen: eight KPI cards, a performance funnel from source → handling → outcome → CX, channel mix, an 8-week quality trend across four scorers, latency against SLO, and top intents.",
+        "The Sankey makes leakage visible — exactly where conversations fall from “came in” to “resolved well.”"
+      ],
+      feat: [
+        "Sessions, Deflection, CSAT, Cost / Resolution — with deltas",
+        "Performance funnel + channel mix + quality trend",
+        "Top intents and top agents, ranked"
+      ],
+      media: { url: "studio.salesforce.com/analytics", embed: "/studio/analytics" }
+    },
+    {
+      section: "Observe & optimize", nav: "Sessions",
+      eyebrow: "Observe &amp; optimize",
+      title: "Replay any conversation — and the reasoning behind it.",
+      body: [
+        "Every conversation is auditable end to end. Land on any session to see the full transcript, a scorer matrix comparing the AI agent and the human rep, a session-flow timeline, and a <strong>trace waterfall</strong> of the agent's reasoning — subagents, actions, decisions, knowledge lookups.",
+        "When a rep took over, the human handoff renders as a parallel track. Turn any case into a regression test in one click. The list itself is a configurable <strong>Session &amp; Intents table</strong> — pick the session and intent fields to show, from timestamp and outcome to quality score and its reasoning."
+      ],
+      feat: [
+        "Full multi-turn transcript with per-turn latency",
+        "Scorer matrix: AI agent vs. human rep, side by side",
+        "Trace waterfall + “Generate Tests” / “Add to Golden Data”"
+      ],
+      media: { url: "studio.salesforce.com/sessions/1", embed: "/studio/sessions/1" }
+    },
+    {
+      section: "Observe & optimize", nav: "Intents",
+      eyebrow: "Observe &amp; optimize",
+      title: "Exactly what your reps still do that agents can't — yet.",
+      body: [
+        "Intents cluster like conversations (Track Order, Reset Password, Request Refund…). Each detail page runs an <strong>AI-vs-human comparison matrix</strong> for both Common Actions and Knowledge — the percentage of sessions where the agent vs. a human performed each step.",
+        "It turns “the bot underperforms here” into a concrete, automatable capability gap, with the volume and outcomes to prioritize it."
+      ],
+      feat: [
+        "Treemap of highest-volume intents, shaded by CSAT",
+        "Action &amp; Knowledge gaps the agent is missing",
+        "Containment, trend, and per-agent breakdown"
+      ],
+      media: { url: "studio.salesforce.com/agent-intents/1", embed: "/studio/agent-intents/1" }
+    },
+    {
+      section: "Observe & optimize", nav: "Insights",
+      eyebrow: "Observe &amp; optimize",
+      title: "Not just the problem — a pre-scoped fix, with the dollars.",
+      body: [
+        "Insights are platform-detected and human-flagged. Each one quantifies impact — <em>“Refund requests over $200 are escalating at 3× the rate,” $480K at risk</em> — then hands you <strong>Recommended Fixes</strong> grouped by subagents, actions, and knowledge, each with projected impact.",
+        "The canonical affordance is <strong>“Help Me Fix.”</strong> Supervisor-flagged insights carry verbatim quotes that deep-link back to the session."
+      ],
+      feat: [
+        "AI-generated and human-flagged, filterable by source",
+        "Value at risk, related sessions, projected resolve",
+        "Recommended fixes ready to apply with “Help Me Fix”"
+      ],
+      media: { url: "studio.salesforce.com/insights/1", embed: "/studio/insights/1" }
+    },
+    {
+      section: "Observe & optimize", nav: "Scorers",
+      eyebrow: "Observe &amp; optimize",
+      title: "Quality by measurement.",
+      body: [
+        "<strong>Scorers</strong> define how responses are graded — LLM-as-judge and deterministic checks like Subagent sequence match, Conciseness, and Coherence — so every release clears an objective bar, not a vibe.",
+        "Each is reusable, with a pass-rate and run history. The same scorers power tests, sessions, and analytics — one definition of quality across the whole platform."
+      ],
+      feat: [
+        "Reusable scorers with pass-rate and run history",
+        "LLM-judge and deterministic checks",
+        "One quality bar across tests, sessions, and analytics"
+      ],
+      media: { url: "studio.salesforce.com/scorers", embed: "/studio/scorers" }
+    },
+    {
+      section: "Observe & optimize", nav: "Alerts",
+      eyebrow: "Observe &amp; optimize",
+      title: "Drift by notification.",
+      body: [
+        "<strong>Alerts</strong> watch production like any critical system: CSAT below 4.0, escalation spikes, latency over SLA, integration errors — they page you the moment behavior drifts.",
+        "Severity-ranked across quality, behavior, and health, so the most important regressions surface first."
+      ],
+      feat: [
+        "Severity-ranked across quality, behavior, and health",
+        "Thresholds on CSAT, escalation, latency, errors",
+        "Catch regressions before customers do"
+      ],
+      media: { url: "studio.salesforce.com/alerts", embed: "/studio/alerts" }
+    },
+
+    /* ---------------- BUILD & SHIP ---------------- */
+    {
+      section: "Build & ship", nav: "Prompt Templates",
+      eyebrow: "Tools",
+      title: "Versioned, grounded, reusable prompts.",
+      body: [
+        "<strong>Prompt Templates</strong> are the reusable, grounded prompts agents are built from — versioned like code, so a proven prompt can ground many agents.",
+        "Define once, reuse everywhere; iterate without copy-paste drift across agents."
+      ],
+      feat: [
+        "Versioned templates with history",
+        "Grounded and reusable across agents",
+        "A first-class build asset, not a buried string"
+      ],
+      media: { url: "studio.salesforce.com/prompt-templates", embed: "/studio/prompt-templates" }
+    },
+    {
+      section: "Build & ship", nav: "Data Libraries",
+      eyebrow: "Tools",
+      title: "Indexed knowledge, with freshness.",
+      body: [
+        "<strong>Data Libraries</strong> are the indexed knowledge sources agents ground on — each a first-class object with coverage and freshness you can see.",
+        "Index a source once, then attach it to as many agents as need it."
+      ],
+      feat: [
+        "Indexed sources with freshness + coverage",
+        "Reusable across many agents",
+        "The grounding behind every citation"
+      ],
+      media: { url: "studio.salesforce.com/data-libraries", embed: "/studio/data-libraries" }
+    },
+    {
+      section: "Build & ship", nav: "Models",
+      eyebrow: "Tools",
+      title: "The LLM roster — chosen and configured.",
+      body: [
+        "<strong>Models</strong> is the roster of LLMs available to power agents, each with its latency and cost per 1K tokens, so you can choose deliberately per agent.",
+        "Performance and price are visible up front — the model choice is an informed one."
+      ],
+      feat: [
+        "The available LLM roster, in one place",
+        "Latency and cost per 1K tokens shown",
+        "Choose and configure what powers each agent"
+      ],
+      media: { url: "studio.salesforce.com/models", embed: "/studio/models" }
+    },
+    {
+      section: "Build & ship", nav: "Deployments",
+      eyebrow: "Deploy &amp; connect",
+      title: "What's live, per channel.",
+      body: [
+        "<strong>Deployments</strong> track what's published and live per channel — sessions, uptime, and p95 latency for each shipped agent.",
+        "Shipping status lives next to everything else, not in a separate admin tool — one step from build to in-market."
+      ],
+      feat: [
+        "Per-channel published agents with live SLOs",
+        "Sessions, uptime, p95 latency at a glance",
+        "One step from build to in-market"
+      ],
+      media: { url: "studio.salesforce.com/deployments", embed: "/studio/deployments" }
+    },
+    {
+      section: "Build & ship", nav: "Connections",
+      eyebrow: "Tools",
+      title: "The channels where work happens.",
+      body: [
+        "<strong>Connections</strong> are the channels themselves — Web Chat, SMS, Voice, plus agentic surfaces like ChatGPT and Microsoft Teams — each with its containment rate and auth method.",
+        "Channel health is part of the workspace, so where agents answer is never a black box."
+      ],
+      feat: [
+        "Web Chat, SMS, Voice, and more — in one list",
+        "Containment + auth method per channel",
+        "Channel health beside build and observe"
+      ],
+      media: { url: "studio.salesforce.com/connections", embed: "/studio/connections" }
+    },
+    {
+      section: "Build & ship", nav: "CLI & VS Code",
+      eyebrow: "Documentation",
+      title: "Same lifecycle, from the terminal.",
+      body: [
+        "<strong>CLI &amp; VS Code</strong> is the headless, pro-code path: the same build → test → deploy loop and the same bundle, driven by <code>sf agent</code> commands and the AFDX extension.",
+        "Builders aren't forced into the GUI — the exact same agent bundle is editable from the terminal."
+      ],
+      feat: [
+        "Phase-grouped CLI commands: generate, test run, publish, activate",
+        "Same bundle in the GUI and the terminal",
+        "Pro-code parity with the visual workspace"
+      ],
+      media: { url: "studio.salesforce.com/cli-vscode", embed: "/studio/cli-vscode" }
+    },
+    {
+      section: "Build & ship", nav: "Labs",
+      eyebrow: "Documentation",
+      title: "A peek ahead — honestly labeled.",
+      body: [
+        "<strong>Labs (Beta)</strong> surfaces experiments across their lifecycle — Coding Agents Quickstart, Browser Agent, SCUBA, and more — each labeled by stage: proposed, live, graduated, or retired.",
+        "Innovation is visible without pretending it's production-ready; every experiment is labeled by stage."
+      ],
+      feat: [
+        "Pre-GA experiments in one place",
+        "Clearly marked temporary + unsupported",
+        "Honest staging — no surprise dependencies"
+      ],
+      media: { url: "studio.salesforce.com/labs", embed: "/studio/labs" }
+    },
+
+    /* ---------------- LIFECYCLE JOURNEYS ---------------- */
+    /* Synthesis: now that every screen has been toured, each journey is a
+       punchy path ACROSS them — a real persona closing the loop. Steps deep-
+       link to the live screens (verified against routes.config.js). */
+    {
+      section: "Lifecycle journeys", nav: "Journey · Builder", kind: "journey",
+      eyebrow: "Zero to one",
+      persona: "Builder · first agent",
+      title: "From a sentence to a live agent.",
+      body: ["A first-time builder goes from a one-line description to a tested, launch-ready agent on one guided path — never opening Setup."],
+      steps: [
+        { stage: "Design", screen: "Studio Home", embed: "/studio/studio-home", what: "Lands on the workspace and hits the hero “New agent” to start." },
+        { stage: "Design", screen: "Agent Onboarding", embed: "/builder/agent-onboarding", what: "One full-screen flow: Describe → Channels → Knowledge → Capabilities → Build → Test → Launch." },
+        { stage: "Build", screen: "Agent Builder", embed: "/builder", what: "“Open Builder” refines the drafted subagents, prompts, and actions on the canvas — in its own tab." },
+        { stage: "Test", screen: "Agent detail · Golden Data", embed: "/studio/agents/1?tab=golden-data", what: "Capture from a session or upload a golden dataset to seed the regression coverage that gates Deploy." },
+        { stage: "Deploy", screen: "Deployments", embed: "/studio/deployments", what: "Publishes per channel as a release record, then watches the first live sessions land." }
+      ],
+      payoff: "A sentence becomes a covered, launch-ready agent in one sitting — and the loop opens itself."
+    },
+    {
+      section: "Lifecycle journeys", nav: "Journey · Operator", kind: "journey",
+      eyebrow: "Observe → optimize",
+      persona: "Support engineer · day 2",
+      title: "Close a $480K gap without leaving the loop.",
+      body: ["A support engineer follows a real refund escalation from the metric, to its traces, to a shipped and re-measured fix."],
+      steps: [
+        { stage: "Observe", screen: "Studio Home", embed: "/studio/studio-home", what: "Morning triage surfaces refund requests over $200 escalating at 3× the rate." },
+        { stage: "Observe", screen: "Session detail", embed: "/studio/sessions/1", what: "The transcript plus trace waterfall show exactly where the $200 refund-limit branch fires." },
+        { stage: "Optimize", screen: "Insight detail", embed: "/studio/insights/1", what: "142 sessions in 7 days, $480K at risk; “Help Me Fix” drafts a Tiered Refund Approval subagent and three actions." },
+        { stage: "Optimize", screen: "Agent Builder", embed: "/builder", what: "Applying the fixes reveals the .agent diff and lands the change on the canvas to confirm." },
+        { stage: "Observe", screen: "Intents", embed: "/studio/agent-intents", what: "Request Refund moves off “Needs review” as containment recovers." }
+      ],
+      payoff: "One flagged conversation becomes a shipped fix — recovering ~54 escalations a week. Loop closed."
+    },
+    {
+      section: "Lifecycle journeys", nav: "Journey · Quality", kind: "journey",
+      eyebrow: "Catch the regression",
+      persona: "Builder · quality owner",
+      title: "Catch and kill a regression before customers do.",
+      body: ["A blocking eval failure routes a builder through root-cause, a pinned golden case, and a fix — so the regression can never advance to Deploy."],
+      steps: [
+        { stage: "Observe", screen: "Alerts", embed: "/studio/alerts", what: "A severity-ranked alert flags a blocking eval failure — evals failing on a live version." },
+        { stage: "Observe", screen: "Session detail", embed: "/studio/sessions/19", what: "The trace waterfall pinpoints where the reasoning broke." },
+        { stage: "Test", screen: "Agent detail · Golden Data", embed: "/studio/agents/1?tab=golden-data", what: "“Add to Golden Data Set” pins the failing case so this regression can never ship again." },
+        { stage: "Build", screen: "Agent Builder", embed: "/builder", what: "“Open Builder” corrects the broken step against the new golden case." },
+        { stage: "Deploy", screen: "Agent detail · Versions", embed: "/studio/agents/1?tab=versions", what: "Only the green version gets Activated; one-click rollback stays a row away." }
+      ],
+      payoff: "The failure that escaped now guards every release as a golden case — the loop only ships forward."
+    },
+    {
+      section: "Lifecycle journeys", nav: "Journey · Developer", kind: "journey",
+      eyebrow: "Same loop, in the terminal",
+      persona: "Platform engineer · pro-code",
+      title: "Pro-code: the same loop, in the terminal.",
+      body: ["A platform engineer runs the identical build → test → deploy loop as copyable <code>sf agent</code> commands, then confirms the live result back in Studio."],
+      steps: [
+        { stage: "Build", screen: "CLI & VS Code", embed: "/studio/cli-vscode", what: "<code>sf agent generate</code> and <code>sf agent validate</code> scaffold and check the agent from the terminal." },
+        { stage: "Test", screen: "CLI & VS Code", embed: "/studio/cli-vscode", what: "<code>sf agent preview</code> and <code>sf agent test run</code> exercise the eval suite before anything ships." },
+        { stage: "Deploy", screen: "Deployments", embed: "/studio/deployments", what: "<code>sf project deploy start</code> then <code>sf agent activate</code> land the release; the deploy record is the ship-it surface." },
+        { stage: "Observe", screen: "Agent detail · Scorers", embed: "/studio/agents/1?tab=scorers", what: "Production sampling confirms the version holds against its scorer thresholds." }
+      ],
+      payoff: "Terminal or canvas, it's the same loop — and Studio shows the live result either way."
+    },
+
+    /* ---------------- CLOSING ---------------- */
+    {
+      section: "Closing", nav: "The whole lifecycle", kind: "closing",
+      eyebrow: "One platform",
+      h1: "The whole lifecycle, in one place.",
+      lead: "Agentforce Studio turns scattered Setup nodes into a single, opinionated workspace — two ways to create, one page per agent, settings that don't make you hunt, and an observe-and-optimize loop that hands you the fix. One team, building agents that work.",
+      pills: [
+        "Two creation flows, posed as options",
+        "One agent, one page",
+        "Settings without Setup",
+        "Observe → insight → Help Me Fix",
+        "GUI and pro-code, same bundle"
+      ]
+    }
+  ];
+
+  /* ====================================================================
+     RENDERING
+     ==================================================================== */
+  const stageEl = document.getElementById("slide");
+  const railEl = document.getElementById("rail");
+  const fillEl = document.getElementById("progressFill");
+  const navCur = document.getElementById("navCur");
+  const navTot = document.getElementById("navTot");
+  const navSection = document.getElementById("navSection");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  let current = 0;
+  const total = slides.length;
+  navTot.textContent = total;
+
+  function mediaHTML(m) {
+    if (!m) return "";
+    if (m.compare) {
+      return `<div class="compare">${m.compare.map(o => `
+        <div class="opt">
+          <span class="opt__tag ${o.b ? "is-b" : ""}">${o.tag}</span>
+          <h3>${o.title}</h3>
+          <p class="opt__sub">${o.sub}</p>
+          <ul>${o.li.map(x => `<li>${x}</li>`).join("")}</ul>
+          <p class="opt__best">${o.best}</p>
+        </div>`).join("")}</div>`;
+    }
+    // Live embed: an iframe of the real product screen. `embed` is an app-
+    // relative path (e.g. "/studio/agents/1?tab=scorers"); appUrl() resolves it
+    // against the running app (deployed sibling, or ?app= override). The iframe
+    // renders at EMBED_W logical px and is scaled to fit by scaleFrames().
+    const src = appUrl(m.embed);
+    const label = m.url || m.embed || "";
+    const openLink = `<a class="browser__open" href="${src}" target="_blank" rel="noopener" title="Open the live screen in a new tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>Open
+      </a>`;
+    return `
+      <div class="browser">
+        <div class="browser__bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="browser__url">${label}</span>
+          ${openLink}
+        </div>
+        <div class="browser__body">
+          <iframe class="browser__frame" data-embed="${src}" title="${label}" loading="lazy" scrolling="yes"></iframe>
+        </div>
+      </div>`;
+  }
+
+  // Scale every live iframe so a desktop-width (EMBED_W) render fits the frame.
+  function scaleFrames() {
+    document.querySelectorAll(".browser__frame").forEach((f) => {
+      const body = f.parentElement;
+      const w = body.clientWidth;
+      const h = body.clientHeight;
+      if (!w || !h) return;
+      const scale = w / EMBED_W;
+      f.style.width = EMBED_W + "px";
+      f.style.height = Math.ceil(h / scale) + "px";
+      f.style.transform = "scale(" + scale + ")";
+      // Set src once (avoid reloading on every rescale).
+      const src = f.getAttribute("data-embed");
+      if (src && f.src !== src && !f.dataset.loaded) {
+        f.dataset.loaded = "1";
+        f.src = src;
+      }
+    });
+  }
+
+  function narrHTML(s) {
+    const feat = s.feat ? `<ul class="feat">${s.feat.map(f => `<li>${f}</li>`).join("")}</ul>` : "";
+    const body = (s.body || []).map(p => `<p>${p}</p>`).join("");
+    const stat = s.stat ? `<div class="stat"><span class="stat__val">${s.stat.value}</span><span class="stat__lbl">${s.stat.label}</span></div>` : "";
+    return `<div class="narr">
+      <span class="eyebrow">${s.eyebrow || ""}</span>
+      <h2>${s.title || ""}</h2>
+      ${body}${feat}${stat}
+    </div>`;
+  }
+
+  function logoSVG() {
+    return `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 4.6L19 8.4l-3.4 3.4.8 4.9L12 14.9 7.6 16.7l.8-4.9L5 8.4l4.8-.8L12 3z" fill="currentColor"/></svg>`;
+  }
+
+  // Connector with a label above the arrow line and a faint caption below.
+  function arrowHTML(a) {
+    return `<div class="ia-arrow">
+      <span class="ia-arrow__label">${a.label}</span>
+      <span class="ia-arrow__line"></span>
+      <span class="ia-arrow__sub">${a.sub || ""}</span>
+    </div>`;
+  }
+
+  // The IA map: the Studio nav spine → the agent-detail hub → the
+  // Agent-Builder breakout. A static diagram (no app screen exists for it).
+  function diagramHTML(s) {
+    const d = s.ia;
+    const spine = `<div class="ia-card ia-spine">
+      <div class="ia-spine__app">
+        <span class="ia-spine__logo">${logoSVG()}</span>
+        <b>Agentforce Studio</b>
+      </div>
+      ${d.spine.map(sec => `<div class="ia-sec">
+        <div class="ia-sec__label">${sec.label}</div>
+        <div class="ia-sec__items">${sec.items.map(it =>
+          `<span class="ia-chip${it.hub ? " is-hub" : ""}${it.set ? " is-set" : ""}">${it.t}</span>`
+        ).join("")}</div>
+      </div>`).join("")}
+    </div>`;
+
+    const hub = `<div class="ia-card ia-hub">
+      <div class="ia-node__eyebrow">${d.hub.eyebrow}</div>
+      <div class="ia-node__title">${d.hub.title}</div>
+      <p class="ia-node__sub">${d.hub.sub}</p>
+      <div class="ia-hub__tabs">${d.hub.tabs.map((t, i) =>
+        `<span class="ia-tab${i === 0 ? " is-first" : ""}">${t}</span>`
+      ).join("")}</div>
+    </div>`;
+
+    const builder = `<div class="ia-card ia-builder">
+      <span class="ia-builder__badge">↗ ${d.builder.badge}</span>
+      <div class="ia-node__title">${d.builder.title}</div>
+      <p class="ia-node__sub">${d.builder.sub}</p>
+      <p class="ia-builder__persona">${d.builder.persona}</p>
+    </div>`;
+
+    return `<div class="ia">
+      <div class="ia__head">
+        <span class="eyebrow">${s.eyebrow}</span>
+        <h2>${s.title}</h2>
+        <p>${s.lead}</p>
+      </div>
+      <div class="ia__canvas">
+        ${spine}
+        ${arrowHTML(d.toHub)}
+        ${hub}
+        ${arrowHTML(d.toBuilder)}
+        ${builder}
+      </div>
+    </div>`;
+  }
+
+  // External-link glyph reused on each journey step that points at a live screen.
+  function extLinkSVG() {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>`;
+  }
+
+  // A persona's path across the lifecycle: narrative + payoff on the left, a
+  // numbered step timeline on the right. Each step deep-links to its live
+  // screen (appUrl(embed)) in a new tab.
+  function journeyHTML(s) {
+    const persona = s.persona ? `<span class="persona-chip">${s.persona}</span>` : "";
+    const body = (s.body || []).map(p => `<p>${p}</p>`).join("");
+    const payoff = s.payoff ? `<p class="journey__payoff">${s.payoff}</p>` : "";
+    const narr = `<div class="narr">
+      <span class="eyebrow">${s.eyebrow || ""}</span>
+      ${persona}
+      <h2>${s.title || ""}</h2>
+      ${body}${payoff}
+    </div>`;
+
+    const steps = `<div class="journey-steps">${(s.steps || []).map((st, i) => {
+      const href = st.embed ? appUrl(st.embed) : "";
+      const screen = href
+        ? `<a class="jstep__screen" href="${href}" target="_blank" rel="noopener">${st.screen} ${extLinkSVG()}</a>`
+        : `<span class="jstep__screen">${st.screen}</span>`;
+      return `<div class="jstep">
+        <span class="jstep__num">${i + 1}</span>
+        <div class="jstep__card">
+          <div class="jstep__head">
+            <span class="jstep__stage">${st.stage}</span>
+            ${screen}
+          </div>
+          <p class="jstep__what">${st.what}</p>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+
+    return narr + `<div class="media">${steps}</div>`;
+  }
+
+  function render() {
+    const s = slides[current];
+    stageEl.className =
+      "slide" +
+      (s.kind === "title" || s.kind === "closing" ? " is-hero" : "") +
+      (s.kind === "diagram" ? " is-diagram" : "");
+
+    if (s.kind === "diagram") {
+      stageEl.innerHTML = diagramHTML(s);
+    } else if (s.kind === "journey") {
+      stageEl.innerHTML = journeyHTML(s);
+    } else if (s.kind === "title" || s.kind === "closing") {
+      const meta = s.meta ? `<div class="hero__meta">${s.meta.map(m => `<div><div class="v">${m.v}</div><div class="l">${m.l}</div></div>`).join("")}</div>` : "";
+      const pills = s.pills ? `<div class="hero__pills">${s.pills.map(p => `<span class="pill">${p}</span>`).join("")}</div>` : "";
+      stageEl.innerHTML = `<div class="hero">
+        <div class="hero__logo">${logoSVG()}</div>
+        <span class="eyebrow">${s.eyebrow}</span>
+        <h1>${s.h1}</h1>
+        <p>${s.lead}</p>
+        ${meta}${pills}
+      </div>`;
+    } else {
+      stageEl.innerHTML = narrHTML(s) + `<div class="media">${mediaHTML(s.media)}</div>`;
+      // Scale the live iframe after the new layout settles.
+      requestAnimationFrame(scaleFrames);
+    }
+
+    // progress + navigator
+    fillEl.style.width = ((current + 1) / total * 100) + "%";
+    navCur.textContent = current + 1;
+    navSection.textContent = s.section || "";
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+
+    // rail active state
+    [...railEl.querySelectorAll(".rail__item")].forEach((el, i) => {
+      el.classList.toggle("is-active", i === current);
+      if (i === current) el.scrollIntoView({ block: "nearest" });
+    });
+
+    // hash for shareability
+    history.replaceState(null, "", "#" + (current + 1));
+  }
+
+  function buildRail() {
+    let html = "";
+    let lastSection = null;
+    slides.forEach((s, i) => {
+      if (s.section !== lastSection) {
+        html += `<div class="rail__section">${s.section}</div>`;
+        lastSection = s.section;
+      }
+      html += `<button class="rail__item" data-i="${i}">
+        <span class="rail__num">${i + 1}</span>
+        <span class="rail__label">${s.nav}</span>
+      </button>`;
+    });
+    railEl.innerHTML = html;
+    railEl.querySelectorAll(".rail__item").forEach(btn => {
+      btn.addEventListener("click", () => go(parseInt(btn.dataset.i, 10)));
+    });
+  }
+
+  function go(i) {
+    current = Math.max(0, Math.min(total - 1, i));
+    render();
+  }
+
+  prevBtn.addEventListener("click", () => go(current - 1));
+  nextBtn.addEventListener("click", () => go(current + 1));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { go(current + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { go(current - 1); e.preventDefault(); }
+    else if (e.key === "Home") { go(0); }
+    else if (e.key === "End") { go(total - 1); }
+  });
+
+  // Re-scale the live iframe when the window resizes (debounced via rAF).
+  let resizeRaf = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(scaleFrames);
+  });
+
+  // init (respect #N in the URL)
+  buildRail();
+  const fromHash = parseInt((location.hash || "").replace("#", ""), 10);
+  if (fromHash >= 1 && fromHash <= total) current = fromHash - 1;
+  render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agentforce Studio — Version 4 (Draft)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1A1A1A;
+  --ink-2:#3A3A3A;
+  --muted:#6E6E6E;
+  --muted-2:#9A9A9A;
+  --line:#E8E8E6;
+  --line-2:#F0F0EE;
+  --bg:#FFFFFF;
+  --panel:#FAFAF8;
+  --green:#0F8B4F;
+  --green-soft:#E5F4EA;
+  --green-line:#9DCDA9;
+  --syntax-key:#5E2BB1;     /* yaml keys */
+  --syntax-str:#9A2638;     /* string values */
+  --syntax-num:#0B5CAB;     /* numbers / booleans */
+  --syntax-cmt:#8A8A8A;     /* comments */
+  --syntax-bool:#0F8B4F;    /* true/false */
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:13.5px;line-height:1.5;color:var(--ink);background:#fff;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+}
+
+/* ==================== TOP BAR ==================== */
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 20px;border-bottom:1px solid var(--line);background:#fff;
+}
+.topbar .back{
+  width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--ink-2);cursor:pointer;
+}
+.topbar .robot{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,#5BB4F0,#8A6BE6);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;
+}
+.topbar .product{font-weight:600;font-size:15.5px;color:var(--ink)}
+.topbar .breadcrumb{
+  display:flex;align-items:center;gap:10px;
+  margin-left:8px;font-size:14px;color:var(--ink);
+}
+.topbar .breadcrumb .agent-name{font-weight:600}
+.topbar .breadcrumb .version-label{
+  display:inline-flex;align-items:center;gap:6px;
+  cursor:pointer;color:var(--ink-2);
+}
+.topbar .breadcrumb .version-label:hover{color:var(--ink)}
+.topbar .breadcrumb .version-chev{font-size:11px;color:var(--muted)}
+
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.topbar .saved{font-size:12.5px;color:var(--muted)}
+.topbar .btn{
+  font-size:13px;font-weight:500;
+  padding:7px 14px;border-radius:6px;cursor:pointer;
+  background:#fff;color:var(--ink);border:1px solid var(--line);
+}
+.topbar .btn:hover{border-color:var(--ink-2)}
+.topbar .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.topbar .btn.primary:hover{background:#000;border-color:#000}
+.topbar .btn:disabled,
+.topbar .btn.primary:disabled{
+  background:#F0F0EE;color:var(--muted-2);border-color:var(--line);
+  cursor:not-allowed;
+}
+.topbar .more{
+  width:30px;height:30px;border:1px solid var(--line);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:#fff;color:var(--ink-2);
+}
+
+/* ==================== V4 BANNER ==================== */
+.v4-banner{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 20px 16px;
+  font-size:13.5px;color:var(--ink);
+  background:linear-gradient(180deg,#F4FBF6 0%,#EAF5EE 100%);
+  border-bottom:1px solid var(--green-line);
+}
+.v4-banner.activated{display:none}
+.v4-banner .check{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--green);color:#fff;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  margin-top:1px;
+}
+.v4-banner .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.v4-banner .title{
+  font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;
+}
+.v4-banner .baseline{
+  font-size:13px;color:var(--muted);line-height:1.4;
+}
+.v4-banner .baseline strong{color:var(--ink-2);font-weight:600}
+.v4-banner .changes{display:flex;flex-direction:column;gap:5px}
+.v4-banner .change{
+  display:flex;align-items:center;gap:10px;
+  font-size:13.5px;color:var(--ink);line-height:1.45;
+}
+.v4-banner .change .tag{
+  flex-shrink:0;display:inline-flex;align-items:center;
+  font-size:11.5px;font-weight:600;
+  padding:2px 8px;border-radius:4px;line-height:1.4;
+}
+.v4-banner .change .tag.modified{
+  background:#EDEDEA;color:#3A3A3A;
+}
+.v4-banner .change .tag.new{
+  background:#DFF1E4;color:#0F6B3E;
+}
+.v4-banner .change em{font-style:normal;color:var(--muted)}
+.v4-banner .stub-warn{
+  display:flex;align-items:center;gap:10px;
+  margin-top:4px;padding:9px 12px;
+  background:#FEF6EB;border:1px solid #FEC197;
+  border-left:3px solid #E58E27;
+  border-radius:6px;
+}
+.v4-banner .stub-warn .warn-ico{
+  flex-shrink:0;width:18px;height:18px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:#8A4F00;font-size:14px;font-weight:700;
+}
+.v4-banner .stub-warn .warn-text{
+  flex:1;min-width:0;font-size:13px;color:var(--ink);
+}
+.v4-banner .stub-warn .btn-build{
+  flex-shrink:0;font-size:12.5px;font-weight:600;
+  color:#1B5BBE;background:#fff;
+  border:1px solid #C3D5F0;padding:5px 12px;border-radius:6px;cursor:pointer;
+}
+.v4-banner .stub-warn .btn-build:hover{border-color:#1B5BBE}
+.v4-banner .dismiss{
+  width:26px;height:26px;border-radius:6px;
+  background:transparent;border:none;color:var(--muted);
+  font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  margin-top:-2px;
+}
+.v4-banner .dismiss:hover{background:rgba(0,0,0,.05);color:var(--ink)}
+
+/* Split-view segmented control — two buttons that share a pill,
+   one always active. Uses the banner's existing green palette so the
+   Optimizer callout stays visually cohesive. */
+.v4-banner .actions{
+  margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.v4-banner .view-toggle{
+  display:inline-flex;align-items:stretch;
+  background:#fff;border:1px solid var(--green-line);
+  border-radius:999px;overflow:hidden;
+}
+.v4-banner .view-toggle button{
+  appearance:none;-webkit-appearance:none;
+  font-family:inherit;font-size:13px;font-weight:600;
+  color:#0F6B3E;background:#fff;border:none;cursor:pointer;
+  padding:7px 18px;line-height:1.2;
+}
+.v4-banner .view-toggle button + button{border-left:1px solid var(--green-line)}
+.v4-banner .view-toggle button:hover{background:#F1FAF3}
+.v4-banner .view-toggle button.active{
+  background:var(--green);color:#fff;
+}
+.v4-banner .view-toggle button.active:hover{background:#0F8B4F}
+
+/* ==================== STUDIO BODY (3-column) ==================== */
+/* v13: right rail minimized — narrow strip, body/input hidden. */
+.body{display:grid;grid-template-columns:280px 1fr 44px;flex:1;min-height:0;overflow:hidden}
+.chat-pane .chat-body,
+.chat-pane .chat-input{display:none}
+.chat-pane .chat-head{padding:14px 10px;justify-content:center}
+.chat-pane .chat-head .title{display:none}
+.chat-pane .chat-head .right-icons{margin-left:0}
+
+/* Explorer (left) */
+.explorer{
+  background:#fff;border-right:1px solid var(--line);overflow-y:auto;
+  display:flex;flex-direction:column;min-height:0;
+}
+.explorer-head{
+  display:flex;align-items:center;gap:10px;padding:14px 18px 6px;
+}
+.explorer-head .title{font-size:15px;font-weight:600;color:var(--ink)}
+.explorer-head .close{margin-left:auto;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--muted-2);cursor:pointer}
+.explorer .search{
+  margin:0 14px 8px;padding:7px 10px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:var(--muted);
+}
+.explorer .search .ico{opacity:.5}
+.explorer .add{
+  width:32px;height:32px;border:1px solid var(--line);border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2);
+  margin-left:8px;flex-shrink:0;background:#fff;
+}
+.explorer .search-row{display:flex;align-items:center;padding:0 14px 8px}
+.explorer .tree{padding:6px 8px 14px;font-size:13.5px}
+.explorer .node{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;
+  color:var(--ink-2);cursor:pointer;
+}
+.explorer .node:hover{background:#F1F1EE}
+.explorer .node.active{background:#EFEFEC;color:var(--ink);font-weight:500}
+.explorer .node .ico{font-size:14px;flex-shrink:0;width:16px;text-align:center}
+.explorer .node .chev{font-size:11px;color:var(--muted-2);width:10px}
+.explorer .node-children{padding-left:16px}
+.explorer .topic-tag{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;background:#D4E3FB;border-radius:4px;
+  font-size:10px;font-weight:700;color:#1B5BBE;flex-shrink:0;
+}
+.explorer .new-pill{
+  display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;
+  background:var(--green);color:#fff;
+  padding:1px 5px;border-radius:3px;margin-left:auto;flex-shrink:0;
+}
+.explorer .modified-pill{
+  display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;
+  background:#5E5E5E;color:#fff;
+  padding:1px 5px;border-radius:3px;margin-left:auto;flex-shrink:0;
+}
+.explorer .action-tag{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;flex-shrink:0;color:#5E2BB1;font-size:12px;
+}
+
+/* Editor (center) */
+.editor-pane{
+  background:#fff;display:flex;flex-direction:column;min-width:0;min-height:0;
+}
+.editor-tabs{
+  display:flex;align-items:center;gap:0;padding:8px 14px 0;border-bottom:1px solid var(--line-2);
+  overflow-x:auto;
+}
+.editor-tab{
+  padding:8px 14px;font-size:13px;color:var(--muted);
+  border-bottom:2px solid transparent;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;flex-shrink:0;white-space:nowrap;
+}
+.editor-tab .play{color:var(--ink-2);font-size:11px}
+.editor-tab.active{color:var(--ink);background:#F0F0EE;border-radius:6px 6px 0 0}
+.editor-tab .x{margin-left:6px;color:var(--muted-2);font-size:11px}
+.editor-tabs .right-tools{margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:8px;flex-shrink:0}
+.script-toggle{
+  font-size:13px;color:var(--ink-2);
+  border:1px solid var(--line);border-radius:6px;background:#fff;
+  padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.script-toggle .ic{font-size:12px;color:#5E2BB1}
+.editor{
+  flex:1;overflow:auto;padding:14px 18px 14px 14px;
+  font-family:Menlo,Monaco,"Courier New",monospace;
+  font-size:12.5px;line-height:1.7;color:var(--syntax-str);
+  background:#fff;
+}
+.editor .ln{
+  display:grid;grid-template-columns:42px 1fr;gap:14px;
+}
+.editor .ln-no{color:var(--muted-2);text-align:right;user-select:none;font-family:Menlo,Monaco,monospace}
+.editor .ln-content{white-space:pre-wrap;word-break:normal}
+.editor .kw{color:var(--syntax-key)}
+.editor .str{color:var(--syntax-str)}
+.editor .num{color:var(--syntax-num)}
+.editor .bool{color:var(--syntax-bool)}
+.editor .cmt{color:var(--syntax-cmt);font-style:italic}
+.editor .blank{height:18px}
+
+/* Inline new-action stub badge — only shown in stub state */
+.editor .stub-badge{
+  display:inline-block;background:#FEF1EB;color:#8A4F00;
+  border:1px solid #FEC197;border-radius:3px;
+  font-size:10px;font-weight:700;letter-spacing:.04em;
+  padding:0 5px;margin-left:6px;text-transform:uppercase;
+  vertical-align:1px;
+}
+
+/* Diff view — light red for removed, light green for added, with a
+   marker glyph in the gutter for quick scanning. Applied at the row
+   level so every child span inherits the tint. */
+.editor .ln.diff-add{background:#EAF7EE}
+.editor .ln.diff-add .ln-no{color:#0F6B3E;font-weight:600}
+.editor .ln.diff-add .ln-no::after{content:"+";margin-left:4px;color:#0F6B3E}
+.editor .ln.diff-del{background:#FDECEC}
+.editor .ln.diff-del .ln-no{color:#B03A3A;font-weight:600}
+.editor .ln.diff-del .ln-no::after{content:"−";margin-left:4px;color:#B03A3A}
+.editor .ln.diff-del .ln-content{text-decoration:line-through;text-decoration-color:rgba(176,58,58,.5)}
+/* Hunk header — subtle grey band that separates chunks in the diff. */
+.editor .ln.diff-hunk{background:#F4F4F0;color:var(--muted)}
+.editor .ln.diff-hunk .ln-no{color:var(--muted-2)}
+.editor .ln.diff-hunk .ln-content{color:var(--muted);font-style:italic}
+
+.problems-bar{
+  border-top:1px solid var(--line);
+  padding:6px 14px;font-size:12.5px;color:var(--ink-2);
+  background:#FAFAF8;display:flex;align-items:center;
+}
+.problems-bar .pill{
+  background:#fff;border:1px solid var(--line);border-radius:6px;
+  padding:3px 10px;
+}
+.problems-bar .right{margin-left:auto;display:flex;gap:8px;color:var(--muted)}
+
+/* Right rail (Agentforce chat) */
+.chat-pane{
+  background:#fff;border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+  min-height:0;
+}
+.chat-head{
+  display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);
+}
+.chat-head .title{font-size:15px;font-weight:600}
+.chat-head .right-icons{margin-left:auto;display:flex;gap:8px;color:var(--muted-2)}
+.chat-body{flex:1;overflow-y:auto;padding:18px 16px}
+.chat-msg{display:flex;gap:12px;align-items:flex-start}
+.chat-msg .avatar{
+  flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#5BB4F0,#8A6BE6);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;
+}
+.chat-msg .bubble{flex:1;min-width:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.chat-msg .bubble p{margin:0 0 12px}
+.chat-msg .bubble p:last-child{margin-bottom:0}
+.chat-msg .bubble .section-label{font-weight:700;color:var(--ink)}
+.chat-msg .bubble ul{margin:6px 0 12px;padding-left:18px}
+.chat-msg .bubble ul li{margin-bottom:6px}
+.chat-msg .bubble ul li:last-child{margin-bottom:0}
+.chat-input{
+  border-top:1px solid var(--line);padding:12px 14px;
+  display:flex;align-items:center;gap:10px;background:#fff;
+}
+.chat-input .placeholder{
+  flex:1;color:var(--muted-2);font-size:13px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP BAR ==================== -->
+<div class="topbar">
+  <div class="back">←</div>
+  <div class="robot">🤖</div>
+  <div class="product">Agentforce Builder</div>
+  <div class="breadcrumb">
+    <span class="agent-name" id="agentName">Customer Service Agent</span>
+    <span class="version-label">
+      Version 4 (Draft)
+      <span class="version-chev">▾</span>
+    </span>
+  </div>
+  <div class="right">
+    <span class="saved" id="savedAt">Last saved on 6/1/2026, 9:42 AM</span>
+    <button class="btn">New Version</button>
+    <button class="btn primary" id="topbarActivate">Activate</button>
+    <div class="more">▾</div>
+  </div>
+</div>
+
+<!-- ==================== V4 BANNER — trained-by-Optimizer callout with
+     a View changes CTA that toggles the AgentScript editor between the
+     full definition and a git-style diff view. ==================== -->
+<div class="v4-banner" id="banner" style="display:none">
+  <div class="check">✓</div>
+  <div class="body">
+    <div class="title" id="bannerTitle">Version 4 trained — 2 sub-agent changes ready to activate</div>
+    <div class="baseline" id="bannerBaseline"></div>
+    <div class="changes" id="bannerChanges" style="display:none"></div>
+    <div class="stub-warn" id="stubWarn" style="display:none">
+      <span class="warn-ico">⚠</span>
+      <span class="warn-text" id="stubWarnText">Initiate Refund is stubbed out — build it before activating.</span>
+      <button class="btn-build">Build in Agentforce Assets</button>
+    </div>
+  </div>
+  <div class="actions">
+    <div class="view-toggle" role="group" aria-label="View mode">
+      <button type="button" id="viewFullBtn" class="active">View Full Definition</button>
+      <button type="button" id="viewChangesBtn">View Changes</button>
+    </div>
+  </div>
+  <button class="dismiss">×</button>
+</div>
+
+<!-- ==================== BODY (3-column) ==================== -->
+<div class="body">
+
+  <!-- Left: Explorer -->
+  <div class="explorer">
+    <div class="explorer-head">
+      <div class="title">Explorer</div>
+      <div class="close">×</div>
+    </div>
+    <div class="search-row">
+      <div class="search"><span class="ico">🔍</span>Search…</div>
+      <div class="add">+</div>
+    </div>
+    <div class="tree">
+      <div class="node active"><span class="ico">📄</span><span>Agent Definition</span></div>
+      <div class="node"><span class="chev">⌄</span><span>Settings</span></div>
+      <div class="node-children">
+        <div class="node"><span class="ico">⚙</span><span>Agent Details</span></div>
+        <div class="node"><span class="ico">⚙</span><span>System</span></div>
+        <div class="node"><span class="ico">⚙</span><span>Language Settings</span></div>
+      </div>
+      <div class="node"><span class="chev">⌄</span><span>Subagents</span></div>
+      <div class="node-children" id="subagentsTree">
+        <!-- existing sub-agents (always present) -->
+        <div class="node"><span class="chev">›</span><span class="topic-tag">#</span><span>General FAQ</span></div>
+        <div class="node"><span class="chev">›</span><span class="topic-tag">#</span><span>Escalation</span></div>
+        <div class="node"><span class="chev">›</span><span class="topic-tag">#</span><span>Off Topic</span></div>
+        <!-- new sub-agents injected here by JS based on ?subs= param -->
+      </div>
+      <div class="node"><span class="chev">›</span><span>Variables</span></div>
+      <div class="node"><span class="chev">›</span><span>Connections</span></div>
+      <div class="node"><span class="chev">›</span><span>Data</span></div>
+    </div>
+  </div>
+
+  <!-- Center: Editor -->
+  <div class="editor-pane">
+    <div class="editor-tabs">
+      <div class="editor-tab"><span class="play">▶</span>Preview</div>
+      <div class="editor-tab active">📄 Agent Def...<span class="x">×</span></div>
+      <div class="right-tools">
+        <button class="script-toggle">Script <span class="ic">&lt;/&gt;</span> ▾</button>
+      </div>
+    </div>
+    <div class="editor" id="editor"></div>
+    <div class="problems-bar">
+      <div class="pill">Problems</div>
+      <div class="right"><span>⤢</span><span>⌃</span></div>
+    </div>
+  </div>
+
+  <!-- Right: Chat -->
+  <div class="chat-pane">
+    <div class="chat-head">
+      <div class="title">Agentforce</div>
+      <div class="right-icons"><span>↻</span><span>×</span></div>
+    </div>
+    <div class="chat-body">
+      <div class="chat-msg">
+        <div class="avatar">✨</div>
+        <div class="bubble">
+          <p>I've pulled in the draft from your optimization session — here's what changed going from Version 3 (active) to Version 4 (draft):</p>
+          <p><span class="section-label">Modified subagent:</span> Check order</p>
+          <ul>
+            <li>Updated during simulation refinement so it can hand off refund-related requests to the new Refund order subagent</li>
+          </ul>
+          <p><span class="section-label">New subagent:</span> Refund order</p>
+          <ul>
+            <li>Added to handle your #1 contact reason (11% of volume, high automation potential)</li>
+            <li>Passed all 3 simulations — Eligible refund, Ineligible refund, High-value refund — clearing the quality gate at 0.88 after 6 iterations</li>
+            <li>Calls 2 real actions wrapped from existing flows: Check Refund Eligibility, Send Refund Confirmation</li>
+            <li>Calls 2 stubbed actions that still need to be built before this is production-ready: Find Order, Initiate Refund</li>
+          </ul>
+          <p><span class="section-label">Failed criteria to add manually:</span> Refund order</p>
+          <ul>
+            <li>Identity verified before refund quote</li>
+            <li>Eligibility checked before offering refund</li>
+            <li>Refund amount &amp; payment method confirmed with customer</li>
+          </ul>
+          <p>Add the failed criteria above as explicit instructions under the Refund order subagent's <code>instructions:</code> block so the agent can't skip them in the next run.</p>
+          <p>Nothing here is live yet — this is still a draft. The main thing standing between you and publishing is replacing those two stubs with real actions.</p>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input">
+      <div class="placeholder">Ask for help or describe what you'd like to build…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================ URL params drive the page state ================
+   ?agent=Customer+Service+Agent  → top-bar agent name + AgentScript developer_name
+   ?subs=track,refund,received    → which new sub-agents to surface (NEW pill + script topic block)
+   ?state=full|stub               → banner state (full = green, stub = amber + Activate disabled)
+   ?mode=fte|returning            → chooses the version label in the banner (v4 vs v5).
+                                    Also shifts the top-bar "Version" chip.
+   ?changes=modified:...|new:...  → optional explicit change list; when omitted we
+                                    derive the list from SUBS + mode.
+   ?stubs=Initiate Refund,...     → comma-separated list of action names that were
+                                    stubbed. Drives the amber warning row's text. */
+const params = new URLSearchParams(location.search);
+const AGENT_NAME = params.get('agent') || 'Customer Service Agent';
+const SUBS = (params.get('subs') || 'track,refund,received').split(',').map(s => s.trim()).filter(Boolean);
+const BANNER_STATE = params.get('state') === 'stub' ? 'stub' : 'full';
+const MODE = params.get('mode') === 'returning' ? 'returning' : 'fte';
+const VERSION_NUMBER = MODE === 'returning' ? 5 : 4;
+const CHANGES_PARAM = params.get('changes');
+const STUBS = (params.get('stubs') || '').split(',').map(s => s.trim()).filter(Boolean);
+
+document.getElementById('agentName').textContent = AGENT_NAME;
+
+// Keep the top-bar breadcrumb version chip aligned with the banner version.
+(function syncTopbarVersion(){
+  const label = document.querySelector('.topbar .version-label');
+  if (!label) return;
+  const chev = label.querySelector('.version-chev');
+  label.textContent = `Version ${VERSION_NUMBER} (Draft) `;
+  if (chev) label.appendChild(chev);
+})();
+
+/* ================ Sub-agent metadata ================
+   Each new sub-agent has: tree label, topic block in AgentScript, action list,
+   trigger examples. Stubbed-state shows STUB chips on Create Missing Package
+   Case and Send Case Confirmation Email actions in Order not received. */
+const SUB_AGENTS = {
+  checkOrder: {
+    label: 'Check order',
+    topicId: 'CheckOrder',
+    changeType: 'modified',
+    description: 'Retrieve order details for a customer. Can be invoked directly by a customer asking about an order, or by another subagent that needs order data before proceeding.',
+    audience: 'Customers on Web chat · Invoked by Refund order subagent',
+    triggers: [
+      '"Where is my order?"',
+      '"Has my order shipped?"',
+      '"What\'s the status of my order?"',
+      '"I haven\'t received a shipping update"'
+    ],
+    dontUseWhen: [
+      { text: '"I want a refund"', route: 'Refund order' },
+      { text: '"My package is damaged"', route: 'Refund order' }
+    ],
+    communicationStyle: [
+      'Clear and factual',
+      'One piece of info at a time'
+    ],
+    guardrails: {
+      existing: [],
+      added: [
+        'Verify identity with email match before calling Find order',
+        'Escalate to human agent if Find order returns no result after two attempts'
+      ]
+    },
+    subagentsInvoked: [],
+    actionsBlock: {
+      existing: [],
+      added: [
+        { name:'FindOrder', label:'Find order', stub:false }
+      ]
+    },
+    instructions: {
+      existing: [
+        'Greet the customer and ask for their order number.',
+        'Share the order status and estimated delivery with the customer.'
+      ],
+      added: [
+        'Greet the customer and ask for the email used at checkout.',
+        'Call {!@actions.FindOrder} using the email to retrieve order ID, details, payment method, and current status.',
+        '<span class="kw">IF</span> order_found = <span class="bool">false</span>: apologize and ask the customer to double-check their email. Try once more before escalating.',
+        '<span class="kw">IF</span> order_found = <span class="bool">true</span>: return order ID, details, payment method, and status to the calling subagent, or share with the customer if invoked directly.'
+      ]
+    },
+    handOffConditions: {
+      existing: [],
+      added: [
+        { on: 'Order not found after two attempts', to: 'Senior support agent with full conversation context' },
+        { on: 'Customer requests a refund after order lookup', to: 'Refund order subagent' }
+      ]
+    }
+  },
+  refund: {
+    label: 'Refund order',
+    topicId: 'RefundOrder',
+    changeType: 'new',
+    description: 'Process refund requests within policy, escalate high-value refunds to Billing.',
+    audience: 'Verified customers on Web chat',
+    triggers: [
+      '"I want a refund on my order"',
+      '"Can I get my money back"',
+      '"I\'d like to return this and get refunded"',
+      '"I was charged incorrectly"',
+      '"The item arrived damaged, I want a refund"',
+      '"I changed my mind, can I cancel and get refunded"',
+      '"My refund hasn\'t shown up yet"',
+      '"I got double charged"',
+      '"How long does a refund take"',
+      '"I returned my order but haven\'t received my money back"'
+    ],
+    dontUseWhen: [
+      { text: '"Where is my order?"', route: 'Track my order' },
+      { text: '"My package never arrived"', route: 'Order not received' },
+      { text: '"I want to exchange this for a different size"', route: 'Returns' },
+      { text: '"I want to cancel my order"', route: 'Order cancellation' },
+      { text: '"I need to return this item"', route: 'Returns (unless they explicitly say refund)' }
+    ],
+    communicationStyle: [
+      'Empathetic, reassuring tone',
+      'One question at a time',
+      'Confirm refund amount before processing',
+      'Always give specific timeline — never "a few days"'
+    ],
+    guardrails: {
+      existing: [],
+      added: [
+        'Verify identity with order number + email match before accessing any order data',
+        'Always confirm refund amount and payment method with customer before initiating',
+        'Never process a refund without customer confirmation',
+        'If order is outside refund window, explain policy clearly — do not process',
+        'Escalate to human agent if refund fails or system returns an error'
+      ]
+    },
+    subagentsInvoked: [
+      { name: 'CheckOrder', label: 'Check order' }
+    ],
+    actionsBlock: {
+      existing: [],
+      added: [
+        { name:'CheckRefundEligibility', label:'Check refund eligibility', stub:false },
+        { name:'InitiateRefund',         label:'Initiate refund',          stub:false },
+        { name:'SendConfirmationEmail',  label:'Send confirmation email',  stub:false }
+      ]
+    },
+    instructions: {
+      existing: [],
+      added: [
+        'Route to {!@subagents.CheckOrder} to retrieve order ID, details, payment method, and current status. Wait for order data before proceeding.',
+        'Call {!@actions.CheckRefundEligibility} using the order ID and order date returned from {!@subagents.CheckOrder}.',
+        '<span class="kw">IF</span> is_eligible = <span class="bool">false</span>: tell the customer why the order doesn\'t qualify. Share reason_if_ineligible in plain language. Offer alternatives (exchange, store credit). Close the conversation — do not proceed to refund.',
+        '<span class="kw">IF</span> is_eligible = <span class="bool">true</span>: tell the customer they are eligible for a refund of <span class="str">refund_amount</span> to their <span class="str">payment_method</span>. Ask them to confirm they want to proceed.',
+        'If customer confirms, call {!@actions.InitiateRefund} with order_id, refund_amount, payment_method, and reason_code.',
+        '<span class="kw">IF</span> refund_status = <span class="str">"failed"</span>: do not retry. Escalate to a human agent immediately with full order context.',
+        '<span class="kw">IF</span> order_status_updated = <span class="bool">false</span>: log the discrepancy and escalate. Do not tell the customer about the system error.',
+        'If refund successful, call {!@actions.SendConfirmationEmail} with customer_email, refund_id, expected_credit_date, and payment_method. Tell the customer: <span class="str">"Your refund of [refund_amount] has been initiated. Your reference number is [refund_id]. You should see it back on your [payment_method] by [expected_credit_date]."</span> Ask if there is anything else you can help with. If not, close the conversation.'
+      ]
+    },
+    handOffConditions: {
+      existing: [],
+      added: [
+        { on: 'Refund initiation fails', to: 'Billing support team with order_id, refund_amount, and error details' },
+        { on: 'Order outside refund window and customer disputes policy', to: 'Senior support agent' },
+        { on: 'Customer requests partial refund on multi-item order', to: 'Billing support team' },
+        { on: 'Fraud suspected (multiple refund requests, mismatched identity)', to: 'Fraud review team' }
+      ]
+    }
+  }
+};
+
+// Order in which subagents appear in the AgentScript. Check order is
+// modified (existing), Refund order is new — render both in demo view.
+const AGENT_SCRIPT_ORDER = ['checkOrder', 'refund'];
+
+/* ================ Banner state ================
+   Banner shape (both FTE and Returning):
+     "Version N trained — <k> sub-agent change(s) ready to activate"
+       [Modified]  Check order now invokes Get Order ID via email
+       [New]       Refund order invokes Check refund eligibility,
+                   Initiate Refund, Send confirmation email
+     [⚠ Initiate Refund is stubbed out — build it before activating.]  [Build in Agentforce Assets]
+
+   FTE and Returning differ only in the version number in the title. */
+(function applyBannerState(){
+  const topbarActivate = document.getElementById('topbarActivate');
+  const changesEl = document.getElementById('bannerChanges');
+  const titleEl = document.getElementById('bannerTitle');
+  const stubWarn = document.getElementById('stubWarn');
+
+  // Parse ?changes=modified:Check order now invokes ...|new:Refund order invokes ...
+  // Falls back to the "Build all actions" default from the mockup when
+  // changes= is not supplied.
+  let changes;
+  if (CHANGES_PARAM) {
+    changes = CHANGES_PARAM.split('|').map(chunk => {
+      const idx = chunk.indexOf(':');
+      if (idx < 0) return null;
+      return { type: chunk.slice(0, idx).trim(), label: chunk.slice(idx + 1).trim() };
+    }).filter(Boolean);
+  } else {
+    changes = [
+      { type: 'modified', label: 'Check order <em>now invokes</em> Get Order ID via email' },
+      { type: 'new',      label: 'Refund order <em>invokes</em> Check refund eligibility, Initiate Refund, Send confirmation email' }
+    ];
+  }
+
+  // Title copy for the Optimizer-driven training banner. Counts split
+  // by change type so we can render "1 sub-agent added, 1 modified"
+  // rather than the generic "N sub-agent changes" language.
+  const bannerCounts = changes.reduce((acc, c) => {
+    if (c.type === 'new') acc.added++; else acc.modified++;
+    return acc;
+  }, { added: 0, modified: 0 });
+  const bannerParts = [];
+  if (bannerCounts.added)    bannerParts.push(`${bannerCounts.added} sub-agent${bannerCounts.added === 1 ? '' : 's'} added`);
+  if (bannerCounts.modified) bannerParts.push(`${bannerCounts.modified} modified`);
+  titleEl.textContent = `Version ${VERSION_NUMBER} trained by Help Agent Optimizer — ${bannerParts.join(', ')}`;
+
+  // Baseline sub-line — tells the reader which activated version the
+  // Optimizer trained from to produce this draft. Sits right under
+  // the title so it reads before the CTA.
+  const baselineEl = document.getElementById('bannerBaseline');
+  if (baselineEl) {
+    const baseVersion = Math.max(1, VERSION_NUMBER - 1);
+    baselineEl.innerHTML =
+      `Trained from baseline <strong>Version ${baseVersion}</strong> — the last activated version.`;
+  }
+
+  changesEl.innerHTML = changes.map(c => {
+    const tagClass = c.type === 'new' ? 'new' : 'modified';
+    const tagLabel = c.type === 'new' ? 'New' : 'Modified';
+    return `<div class="change"><span class="tag ${tagClass}">${tagLabel}</span><span>${c.label}</span></div>`;
+  }).join('');
+
+  // Stub warning row — shown whenever any action in the run was stubbed.
+  // Same in FTE and Returning. Also disables Activate.
+  if (BANNER_STATE === 'stub') {
+    const stubWarnText = document.getElementById('stubWarnText');
+    const stubList = STUBS.length ? STUBS : ['Initiate Refund'];
+    if (stubList.length === 1) {
+      stubWarnText.textContent = `${stubList[0]} is stubbed out — build it before activating.`;
+    } else {
+      const joined = stubList.slice(0, -1).join(', ') + ', ' + stubList[stubList.length - 1];
+      stubWarnText.textContent = `${joined} are stubbed out — build them before activating.`;
+    }
+    stubWarn.style.display = '';
+    topbarActivate.disabled = true;
+  } else {
+    stubWarn.style.display = 'none';
+    topbarActivate.disabled = false;
+  }
+})();
+
+/* ================ Subagents tree — append MODIFIED / NEW pills per
+   subagent and render each expanded with its action children so users
+   can see the drafted actions in the left rail. Check order carries a
+   MODIFIED pill (existing subagent picked up a new action); Refund
+   order carries a NEW pill. */
+(function buildSubagentTree(){
+  const tree = document.getElementById('subagentsTree');
+  AGENT_SCRIPT_ORDER.forEach(id => {
+    // Only render subagents whose category applies here:
+    //   - MODIFIED subagents always render
+    //   - NEW subagents render when their key appears in ?subs=…
+    const sa = SUB_AGENTS[id]; if (!sa) return;
+    if (sa.changeType === 'new' && !SUBS.includes(id)) return;
+
+    const pillClass = sa.changeType === 'new' ? 'new-pill' : 'modified-pill';
+    const pillLabel = sa.changeType === 'new' ? 'NEW' : 'MODIFIED';
+
+    const parent = document.createElement('div');
+    parent.className = 'node';
+    parent.innerHTML = `
+      <span class="chev">⌄</span>
+      <span class="topic-tag">#</span>
+      <span>${sa.label}</span>
+      <span class="${pillClass}">${pillLabel}</span>
+    `;
+    tree.appendChild(parent);
+    const kids = document.createElement('div');
+    kids.className = 'node-children';
+    const actions = (sa.actionsBlock && sa.actionsBlock.added) || [];
+    actions.forEach(a => {
+      const leaf = document.createElement('div');
+      leaf.className = 'node';
+      leaf.innerHTML = `
+        <span class="action-tag">⚡</span>
+        <span>${a.label || a.name}</span>
+      `;
+      kids.appendChild(leaf);
+    });
+    tree.appendChild(kids);
+  });
+})();
+
+/* ================ AgentScript editor ================
+   Render the full agent definition with system + config + variables blocks
+   followed by topic blocks for each new sub-agent. Hand-tokenized to mimic
+   syntax highlighting (yaml-ish keys, string values, comments, booleans). */
+function buildAgentScript(mode){
+  // mode: 'full' (default) or 'diff'. In diff mode, EXISTING-bucket
+  // rows render as unchanged context, ADDED-bucket rows render green,
+  // and a small set of pre-change "removed" rows render red so the
+  // reader can see what shifted (e.g. Check order's old instructions
+  // being replaced by the new email-based lookup flow).
+  const isDiff = mode === 'diff';
+  const stubChip = `<span class="stub-badge">STUB</span>`;
+
+  // Helper to format a single line with line number. Optional cls tags
+  // the row (diff-add / diff-del / diff-hunk) — a no-op in full mode.
+  let lineNo = 0;
+  const lines = [];
+  function L(html, cls){
+    lineNo++;
+    const rowCls = cls ? `ln ${cls}` : 'ln';
+    lines.push(`<div class="${rowCls}"><span class="ln-no">${lineNo}</span><span class="ln-content">${html}</span></div>`);
+  }
+  function blank(){ lineNo++; lines.push(`<div class="ln"><span class="ln-no">${lineNo}</span><span class="blank"></span></div>`); }
+  function Hunk(label){
+    lineNo++;
+    lines.push(`<div class="ln diff-hunk"><span class="ln-no">${lineNo}</span><span class="ln-content">@@ ${label} @@</span></div>`);
+  }
+  const ADD = isDiff ? 'diff-add' : null;
+  const DEL = isDiff ? 'diff-del' : null;
+
+  // System / config / variables blocks — full definition view only.
+  // In diff mode we drop them since none of that changed, and the
+  // reader wants the actual delta up top.
+  if (!isDiff) {
+    // System block
+    L(`<span class="kw">system</span>:`);
+    L(`  <span class="kw">instructions</span>: <span class="str">"You are an AI Agent."</span>`);
+    L(`  <span class="kw">messages</span>:`);
+    L(`    <span class="kw">welcome</span>: |`);
+    L(`      <span class="str">Hi, I'm an AI service assistant. How can I help you?</span>`);
+    L(`    <span class="kw">error</span>: <span class="str">"Sorry, it looks like something has gone wrong."</span>`);
+    blank();
+
+    // Config block — agent_label uses the agent name from URL params
+    const developerName = AGENT_NAME.replace(/[^A-Za-z0-9]/g, '');
+    L(`<span class="kw">config</span>:`);
+    L(`  <span class="kw">agent_label</span>: <span class="str">"${AGENT_NAME}"</span>`);
+    L(`  <span class="kw">agent_template</span>: <span class="str">"SvcCopilotTmpl__AgentforceServiceAgent"</span>`);
+    L(`  <span class="kw">developer_name</span>: <span class="str">"${developerName}"</span>`);
+    L(`  <span class="kw">description</span>: <span class="str">"Deliver personalized customer interactions with an autonomous AI agent. Trained Version 4 with ${SUBS.length} new sub-agent${SUBS.length===1?'':'s'} for order-related inquiries."</span>`);
+    L(`  <span class="kw">default_agent_user</span>: <span class="str">"asa@00dbm00000hbnyf320479608.ext"</span>`);
+    blank();
+
+    // Variables (just enough to look real)
+    L(`<span class="kw">variables</span>:`);
+    L(`  <span class="kw">authenticationKey</span>: <span class="kw">mutable</span> <span class="num">string</span>`);
+    L(`    <span class="kw">description</span>: <span class="str">"Stores the authentication key used to generate the verification code."</span>`);
+    L(`    <span class="kw">visibility</span>: <span class="str">"Internal"</span>`);
+    L(`  <span class="kw">customerId</span>: <span class="kw">mutable</span> <span class="num">string</span>`);
+    L(`    <span class="kw">description</span>: <span class="str">"Stores the Salesforce user ID or contact ID."</span>`);
+    L(`    <span class="kw">visibility</span>: <span class="str">"Internal"</span>`);
+    L(`  <span class="kw">isVerified</span>: <span class="kw">mutable</span> <span class="num">boolean</span> = <span class="bool">false</span>`);
+    L(`    <span class="kw">description</span>: <span class="str">"Stores whether the customer code is verified."</span>`);
+    L(`    <span class="kw">visibility</span>: <span class="str">"Internal"</span>`);
+    blank();
+  }
+
+  // Subagents — Check order (modified) + Refund order (new) rendered in
+  // the shape shown in the reference screenshots: audience, triggers,
+  // don't-use-when, communication style, guardrails (existing/added),
+  // subagents invoked, actions (existing/added), instructions
+  // (existing/added), hand-off conditions (existing/added).
+  const changeCounts = AGENT_SCRIPT_ORDER
+    .filter(id => SUB_AGENTS[id] && (SUB_AGENTS[id].changeType === 'modified' || SUBS.includes(id)))
+    .reduce((acc, id) => {
+      const t = SUB_AGENTS[id].changeType;
+      acc[t] = (acc[t] || 0) + 1;
+      return acc;
+    }, {});
+  const summary = [];
+  if (changeCounts.modified) summary.push(`${changeCounts.modified} modified`);
+  if (changeCounts.new) summary.push(`${changeCounts.new} new`);
+  L(`<span class="cmt"># Sub-agents in Version ${VERSION_NUMBER} (${summary.join(', ') || 'no changes'})</span>`);
+  blank();
+
+  // Helper: render a labelled block (EXISTING / ADDED). Empty existing
+  // lists render as "None" so the diff shape reads clearly.
+  // In diff mode the ADDED bucket rows get the green diff-add class.
+  const renderBucket = (indent, bucketLabel, items, emptyText) => {
+    L(`${indent}<span class="cmt"># ${bucketLabel}</span>`);
+    const rowCls = bucketLabel === 'ADDED' ? ADD : null;
+    if (!items || items.length === 0) {
+      L(`${indent}  <span class="kw">-</span> <span class="cmt">${emptyText || 'None'}</span>`);
+      return;
+    }
+    items.forEach(line => L(`${indent}  <span class="kw">-</span> ${line}`, rowCls));
+  };
+
+  const subagentIds = AGENT_SCRIPT_ORDER
+    .filter(id => SUB_AGENTS[id] && (SUB_AGENTS[id].changeType === 'modified' || SUBS.includes(id)));
+
+  subagentIds.forEach((id, idx) => {
+    const sa = SUB_AGENTS[id];
+    const tag = sa.changeType === 'new' ? '[New]' : '[Modified]';
+    // In diff mode: an entirely-new subagent header is a green add
+    // hunk; a modified subagent stays neutral because most of the
+    // block is unchanged.
+    const headerCls = (isDiff && sa.changeType === 'new') ? ADD : null;
+    if (isDiff) Hunk(`${tag} ${sa.label}`);
+    L(`<span class="cmt"># ${tag} ${sa.label}</span>`, headerCls);
+    L(`<span class="kw">subagent</span> <span class="num">${sa.topicId}</span>:`, headerCls);
+    L(`  <span class="kw">label</span>: <span class="str">"${sa.label}"</span>`, headerCls);
+    L(`  <span class="kw">description</span>: <span class="str">"${sa.description}"</span>`, headerCls);
+    L(`  <span class="kw">audience</span>: <span class="str">"${sa.audience}"</span>`, headerCls);
+    blank();
+
+    // Triggers — bulleted list of example utterances. Entire block is
+    // added for a NEW subagent; for a MODIFIED one we treat the
+    // existing set as context (no diff colour).
+    L(`  <span class="kw">triggers</span>:  <span class="cmt"># use when</span>`, headerCls);
+    sa.triggers.forEach(t => L(`    <span class="kw">-</span> <span class="str">${t}</span>`, headerCls));
+    blank();
+
+    // Don't use when — routing hints to sibling subagents.
+    if (sa.dontUseWhen && sa.dontUseWhen.length) {
+      L(`  <span class="kw">dont_use_when</span>:`, headerCls);
+      sa.dontUseWhen.forEach(r => {
+        L(`    <span class="kw">-</span> <span class="str">${r.text}</span> <span class="cmt">→</span> <span class="num">${r.route}</span>`, headerCls);
+      });
+      blank();
+    }
+
+    // Communication style — free-form chips.
+    if (sa.communicationStyle && sa.communicationStyle.length) {
+      L(`  <span class="kw">communication_style</span>:`, headerCls);
+      sa.communicationStyle.forEach(c => L(`    <span class="kw">-</span> <span class="str">"${c}"</span>`, headerCls));
+      blank();
+    }
+
+    // Guardrails
+    L(`  <span class="kw">guardrails</span>:`, headerCls);
+    renderBucket('    ', 'EXISTING', (sa.guardrails.existing || []).map(g => `<span class="str">"${g}"</span>`), 'None');
+    renderBucket('    ', 'ADDED', (sa.guardrails.added || []).map(g => `<span class="str">"${g}"</span>`), 'None');
+    blank();
+
+    // Subagents invoked — only render when the subagent orchestrates
+    // another subagent. Refund order calls Check order — that entire
+    // relationship is new so it shows as an add hunk in diff mode.
+    if (sa.subagentsInvoked && sa.subagentsInvoked.length) {
+      L(`  <span class="kw">subagents_invoked</span>:`, ADD);
+      sa.subagentsInvoked.forEach(s => {
+        L(`    <span class="kw">-</span> <span class="num">${s.name}</span> <span class="cmt"># ${s.label}</span>`, ADD);
+      });
+      blank();
+    }
+
+    // Actions block — existing + added, with STUB chip when applicable.
+    L(`  <span class="kw">actions</span>:`, headerCls);
+    const existingActions = sa.actionsBlock.existing || [];
+    const addedActions = sa.actionsBlock.added || [];
+    if (existingActions.length === 0) {
+      L(`    <span class="cmt"># EXISTING</span>`);
+      L(`      <span class="kw">-</span> <span class="cmt">None</span>`);
+    } else {
+      L(`    <span class="cmt"># EXISTING</span>`);
+      existingActions.forEach(a => {
+        L(`      <span class="num">${a.name}</span>: <span class="kw">@actions</span>.<span class="num">${a.name}</span>`);
+      });
+    }
+    if (addedActions.length === 0) {
+      L(`    <span class="cmt"># ADDED</span>`);
+      L(`      <span class="kw">-</span> <span class="cmt">None</span>`);
+    } else {
+      L(`    <span class="cmt"># ADDED</span>`);
+      addedActions.forEach(a => {
+        const showStub = (BANNER_STATE === 'stub') && STUBS.includes(a.label);
+        L(`      <span class="num">${a.name}</span>: <span class="kw">@actions</span>.<span class="num">${a.name}</span>${showStub ? ' ' + stubChip : ''}`, ADD);
+      });
+    }
+    blank();
+
+    // Instructions — natural-language reasoning, existing then added.
+    // For a MODIFIED subagent in diff mode we render the existing
+    // lines as red "removed" state so the reader can see the swap.
+    L(`  <span class="kw">instructions</span>: -&gt;`, headerCls);
+    const existingInstr = sa.instructions.existing || [];
+    const addedInstr = sa.instructions.added || [];
+    L(`    <span class="cmt"># EXISTING</span>`);
+    if (existingInstr.length === 0) {
+      L(`      | <span class="cmt">None</span>`);
+    } else {
+      const existingInstrCls = (isDiff && sa.changeType === 'modified') ? DEL : null;
+      existingInstr.forEach(line => L(`      | ${line}`, existingInstrCls));
+    }
+    L(`    <span class="cmt"># ADDED</span>`);
+    if (addedInstr.length === 0) {
+      L(`      | <span class="cmt">None</span>`);
+    } else {
+      addedInstr.forEach(line => L(`      | ${line}`, ADD));
+    }
+    blank();
+
+    // Hand-off conditions
+    L(`  <span class="kw">hand_off_conditions</span>:`, headerCls);
+    const existingHand = sa.handOffConditions.existing || [];
+    const addedHand = sa.handOffConditions.added || [];
+    L(`    <span class="cmt"># EXISTING</span>`);
+    if (existingHand.length === 0) {
+      L(`      <span class="kw">-</span> <span class="cmt">None</span>`);
+    } else {
+      existingHand.forEach(h => {
+        L(`      <span class="kw">-</span> <span class="str">"${h.on}"</span> <span class="cmt">→</span> <span class="str">"${h.to}"</span>`);
+      });
+    }
+    L(`    <span class="cmt"># ADDED</span>`);
+    if (addedHand.length === 0) {
+      L(`      <span class="kw">-</span> <span class="cmt">None</span>`);
+    } else {
+      addedHand.forEach(h => {
+        L(`      <span class="kw">-</span> <span class="str">"${h.on}"</span> <span class="cmt">→</span> <span class="str">"${h.to}"</span>`, ADD);
+      });
+    }
+
+    if (idx < subagentIds.length - 1) blank();
+  });
+
+  return lines.join('');
+}
+
+/* ================ Editor render + View toggle ================
+   Segmented control in the banner switches between the full agent
+   definition and a diff-focused render (Optimizer-generated additions
+   in green, replaced instructions in red). Whichever button is active
+   drives what's rendered in the editor and updates the tab label. */
+const editorEl = document.getElementById('editor');
+const activeTabEl = document.querySelector('.editor-tab.active');
+const viewFullBtn = document.getElementById('viewFullBtn');
+const viewChangesBtn = document.getElementById('viewChangesBtn');
+let diffMode = true;
+function renderEditor(){
+  editorEl.innerHTML = buildAgentScript(diffMode ? 'diff' : 'full');
+  if (activeTabEl) {
+    activeTabEl.innerHTML = diffMode
+      ? '📄 Agent Def... (Changes)<span class="x">×</span>'
+      : '📄 Agent Def...<span class="x">×</span>';
+  }
+  if (viewFullBtn)    viewFullBtn.classList.toggle('active', !diffMode);
+  if (viewChangesBtn) viewChangesBtn.classList.toggle('active', diffMode);
+}
+if (viewFullBtn) {
+  viewFullBtn.addEventListener('click', () => {
+    if (!diffMode) return;
+    diffMode = false; renderEditor(); editorEl.scrollTop = 0;
+  });
+}
+if (viewChangesBtn) {
+  viewChangesBtn.addEventListener('click', () => {
+    if (diffMode) return;
+    diffMode = true; renderEditor(); editorEl.scrollTop = 0;
+  });
+}
+renderEditor();
+</script>
+
+</body>
+</html>
